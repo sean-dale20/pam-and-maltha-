@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pam & Maltha's Pickleball Party</title>
+<!-- ===== LINK PREVIEW: the picture + text shown when the link is shared in chats ===== -->
+<!-- If your Vercel address is different, change https://pam-and-maltha.vercel.app in the 3 lines that use it -->
+<meta name="description" content="You're invited! December 19, 2026 · 6PM–12AM · The Pickler's Place by L.A. Bros. Tap to see the invitation and RSVP.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pam-and-maltha.vercel.app/">
+<meta property="og:title" content="You're invited to Pam & Maltha's Pickleball Party!">
+<meta property="og:description" content="December 19, 2026 · 6PM–12AM · The Pickler's Place by L.A. Bros. Tap to see the invitation and RSVP.">
+<meta property="og:image" content="https://pam-and-maltha.vercel.app/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pam-and-maltha.vercel.app/preview.jpg">
+<meta name="theme-color" content="#b84a6c">
 <!-- Fonts: Marcellus for the elegant title, Playfair italic for the "&", Josefin Sans for spaced caps, DM Sans for body -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Playfair+Display:ital@1&family=Josefin+Sans:wght@400;600&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&display=swap" rel="stylesheet">
@@ -418,6 +431,32 @@ button:disabled{opacity:.6;cursor:wait}
   <small>The Double Serve · 12.19.2026</small>
 </footer>
 
+<!-- ===== MUSIC BUTTON: a pink pickleball in the corner that spins while the song plays ===== -->
+<style>
+#musicBtn{position:fixed;right:18px;bottom:18px;z-index:40;width:60px;height:60px;border-radius:50%;border:3px solid var(--coral);
+  background:var(--pinkball);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:5px 5px 0 var(--mint);transition:transform .2s}
+#musicBtn:hover{transform:scale(1.07)}
+#musicBtn:focus-visible{outline:4px solid var(--mint);outline-offset:3px}
+#musicBtn svg{width:40px;height:40px}
+#musicBtn.playing .ball{animation:spin 3s linear infinite}         /* ball spins while playing */
+@keyframes spin{to{transform:rotate(360deg)}}
+#musicBtn .ball{transform-origin:20px 20px}
+/* small music note badge; shows a slash when paused */
+#musicBtn .note{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;background:var(--rasp);color:#fff;font-size:14px;display:grid;place-items:center;font-weight:800}
+#musicBtn:not(.playing) .note::after{content:"";position:absolute;width:22px;height:2.5px;background:#fff;transform:rotate(-45deg)}
+/* "Tap for music" hint bubble that fades away */
+#musicHint{position:fixed;right:88px;bottom:32px;z-index:40;background:var(--card);border:2px solid var(--rasp);color:var(--rasp);font-weight:800;font-size:14px;padding:6px 14px;border-radius:999px;white-space:nowrap;transition:opacity .5s}
+#musicHint.gone{opacity:0;pointer-events:none}
+</style>
+<!-- the song file: put music.mp3 in the repo next to this file -->
+<audio id="song" src="music.mp3" loop preload="none"></audio>
+<button id="musicBtn" type="button" aria-label="Play music" hidden>
+  <svg viewBox="0 0 40 40" aria-hidden="true"><g class="ball"><circle cx="20" cy="20" r="17" fill="#f9c1ce"/>
+    <g fill="#fff" stroke="#e0735f" stroke-width="1.5"><circle cx="14" cy="13" r="3"/><circle cx="25" cy="12" r="3"/><circle cx="20" cy="21" r="3"/><circle cx="29" cy="23" r="3"/><circle cx="12" cy="25" r="3"/><circle cx="21" cy="31" r="3"/></g></g></svg>
+  <span class="note">♪</span>
+</button>
+<div id="musicHint" hidden>Tap for music ♪</div>
+
 <!-- Thank-you popup (hidden until someone RSVPs) -->
 <div id="thanks" role="dialog" aria-modal="true" aria-labelledby="tTitle">
   <div class="tcard">
@@ -546,6 +585,28 @@ button:disabled{opacity:.6;cursor:wait}
     if(PARTY<=Date.now()) document.getElementById('cdNote').textContent="It's party time!";
   }
   tick(); setInterval(tick,1000);
+
+  // ---------- Music ----------
+  // Phones block sound until the guest taps, so music starts on the first tap anywhere,
+  // and the pink ball button plays/pauses it after that.
+  const song=document.getElementById('song'), mBtn=document.getElementById('musicBtn'), mHint=document.getElementById('musicHint');
+  song.volume=0.5;                                           // half volume, so it isn't startling
+  // only show the button if music.mp3 actually exists in the repo
+  fetch('music.mp3',{method:'HEAD'}).then(r=>{
+    if(!r.ok) return;
+    mBtn.hidden=false; mHint.hidden=false;
+    setTimeout(()=>mHint.classList.add('gone'),6000);        // hint fades after 6 seconds
+    // first tap anywhere on the page starts the song (once)
+    addEventListener('pointerdown',firstTap);
+  }).catch(()=>{});
+  // first tap anywhere starts the song once; removed after that (or after they use the button)
+  function firstTap(){ if(song.paused) playSong(); removeEventListener('pointerdown',firstTap); }
+  function playSong(){
+    song.play().then(()=>{ mBtn.classList.add('playing'); mBtn.setAttribute('aria-label','Pause music'); mHint.classList.add('gone'); }).catch(()=>{});
+  }
+  function pauseSong(){ song.pause(); mBtn.classList.remove('playing'); mBtn.setAttribute('aria-label','Play music'); }
+  mBtn.addEventListener('click',e=>{ e.stopPropagation(); removeEventListener('pointerdown',firstTap); song.paused?playSong():pauseSong(); });
+  mBtn.addEventListener('pointerdown',e=>e.stopPropagation());   // so the first-tap starter doesn't double-toggle
 }
 </script>
 </body>
