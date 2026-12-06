@@ -167,6 +167,11 @@ body.ask-on #intro{display:none}                        /* the envelope waits un
 #askNo .ak-line::after{content:"";position:absolute;left:calc(50% - var(--dx,0px));top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--rasp)}   /* little tail pointing at No */
 #askNo.free .ak-line{background:#fff;color:var(--rasp);box-shadow:0 4px 14px #0003}            /* white bubble on the big pink YES */
 #askNo.free .ak-line::after{border-top-color:#fff}
+/* the ending: No gives up and becomes another big YES button */
+#askNo.turned{font:800 30px "DM Sans",sans-serif;color:#3f7479;background:var(--mint);border:3px solid var(--teal);padding:16px 40px;min-height:64px;
+  box-shadow:0 6px 0 #6fa3a8;transform:translate(-50%,-50%) scale(1);animation:akTurn .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes akTurn{0%{transform:translate(-50%,-50%) scale(.6) rotate(-10deg)}60%{transform:translate(-50%,-50%) scale(1.15) rotate(4deg)}}
+#askNo.turned .ak-line{font-size:14px}
 @keyframes akLinePop{from{transform:translateX(calc(-50% + var(--dx,0px))) scale(.6)}}
 #ask .ak-bubble{position:absolute;z-index:4;background:var(--rasp);color:#fff;font:700 12px "DM Sans",sans-serif;padding:5px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;animation:akBub 1.1s ease-out forwards}
 @keyframes akBub{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-14px) scale(1)}100%{opacity:0;transform:translate(-50%,-40px)}}
@@ -1153,9 +1158,9 @@ button:disabled{opacity:.6;cursor:wait}
   }
 
   // ---------- "Can't say no" question (first screen) ----------
-  const lines=['Sure ka na?','Weh? Di nga?','Sige na please 🥺','Pam will cry 😭','Maltha will cry din 😭😭','May libreng food ah 🍕','Ayaw mo ng cake? 🎂','Sayang outfit mo 👗','May Hit a Prize pa naman 🎁','Isusumbong kita kay Mama','Hindi ka na namin bati 😤','I-unfriend ka na ba namin?','Wala kang choice 🤭','Error 404: "No" not found','Nasira na yung No button 🔧','Pindutin mo na kasi yung Yes 🙄','Ang kulit mo rin no?','Pinagod mo ko 😮‍💨','Yes na kasi 😄'];
+  const lines=['Sure ka na?','Weh? Di nga?','Sige na please 🥺','Pam will cry 😭','Maltha will cry din 😭😭','May libreng food ah 🍕','Ayaw mo ng cake? 🎂','Sayang outfit mo 👗','May Hit a Prize pa naman 🎁','Isusumbong kita kay Mama','Hindi ka na namin bati 😤','I-unfriend ka na ba namin?','Wala kang choice 🤭','Error 404: "No" not found','Nasira na yung No button 🔧','Pindutin mo na kasi yung Yes 🙄','Ang kulit mo rin no?','Pinagod mo ko 😮‍💨','Hala, naging YES na rin ako 😂'];
   const faces=['😊','🤨','🥺','😢','😭','🤤','🎂','👀','🎁','😤','😠','💔','🤭','🤖','🔧','🙄','😑','😮‍💨','😄'];
-  const yesTexts=['Yes!','Yes!!','YES!','YES PLEASE','OO NA! 🙌','OBVIOUSLY YES','YES. FINAL ANSWER'];
+  const yesTexts=['Yes!','Yes!!','YES!','YES PLEASE','UmOO kana kasi! 🙌','OBVIOUSLY YES','YES. FINAL ANSWER'];
   const askEl=document.getElementById('ask'), akCard=document.getElementById('akCard'), akArea=document.getElementById('akArea'),
         askYes=document.getElementById('askYes'), askNo=document.getElementById('askNo'), akFace=document.getElementById('akFace');
   let tries=0, lastDodge=0;
@@ -1170,12 +1175,24 @@ button:disabled{opacity:.6;cursor:wait}
   // the No button dodges, talks back, and shrinks; Yes grows
   function runAway(e){
     if(e) e.preventDefault();                       // stop the tap from "clicking" No
+    if(askNo.classList.contains('turned')){ sayYes(); return; }   // it's a YES button now!
     tries++; lastDodge=Date.now();
     const i=Math.min(tries-1,lines.length-1);
     // No keeps saying "No"; the funny line shows in the bubble on top of it
     const akLine=document.getElementById('akLine');
     akLine.textContent=lines[i]; akLine.classList.remove('on'); void akLine.offsetWidth; akLine.classList.add('on');
     setTimeout(keepLineOnScreen,360);
+    if(i===lines.length-1){
+      setTimeout(()=>{
+        askNo.firstChild.textContent='YES! 😄';                  // the button text itself changes now
+        askNo.classList.add('turned');
+        askNo.style.setProperty('--shrink',1);
+        if(askNo.classList.contains('free')){ askNo.style.left=(innerWidth/2)+'px'; askNo.style.top=(innerHeight*0.8)+'px'; }
+        else{ askNo.style.left='50%'; askNo.style.top='88%'; }
+        setTimeout(keepLineOnScreen,650);
+      },500);
+      return;                                                     // stop dodging: it stays put as a YES
+    }
     akFace.textContent=faces[i]; akFace.classList.remove('pop'); void akFace.offsetWidth; akFace.classList.add('pop');
     if(!askYes.classList.contains('full')) askYes.textContent=yesTexts[Math.min(Math.floor(tries/2),yesTexts.length-1)];
     if([5,10,15].includes(tries)){ akCard.classList.remove('shake'); void akCard.offsetWidth; akCard.classList.add('shake'); }
