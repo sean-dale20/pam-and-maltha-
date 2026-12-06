@@ -827,6 +827,41 @@ button:disabled{opacity:.6;cursor:wait}
   <small>The Double Serve · 12.19.2026</small>
 </footer>
 
+<!-- ===== FUNNY SCROLL TOAST: pops up if you scroll super fast, or scroll back to the top ===== -->
+<div id="scrollToast" role="status" aria-live="polite"></div>
+<style>
+#scrollToast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:30;
+  transform:translate(-50%,-20px);opacity:0;pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,1.4,.4,1);
+  background:#fff;color:var(--rasp);border:2px solid var(--rasp);border-radius:999px;padding:9px 16px;
+  font:700 14px/1.3 "DM Sans",sans-serif;box-shadow:0 6px 18px #b84a6c33;width:max-content;max-width:88vw;text-align:center}
+#scrollToast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<script>
+(()=>{
+  const toast=document.getElementById('scrollToast');
+  let hideT=0, lastY=scrollY, lastT=performance.now(), fastCool=0, topCool=0, wentDeep=false;
+  const fastLines=['Hinay-hinay lang, hindi \'to race 😅','Uy, dahan-dahan! Baka ma-miss mo yung details 👀','Ang bilis! Ganyan ka rin ba tumakbo sa court? 🏃'];
+  let fi=0;
+  function show(t){                                       // show the toast for 2.6 seconds
+    toast.textContent=t; toast.classList.add('on');
+    clearTimeout(hideT); hideT=setTimeout(()=>toast.classList.remove('on'),2600);
+  }
+  addEventListener('scroll',()=>{
+    if(document.getElementById('ask')||document.getElementById('intro')) return;   // only on the invitation itself
+    const now=performance.now(), y=scrollY, dt=now-lastT;
+    if(dt>=100){                                          // measure speed every ~0.1s
+      const speed=Math.abs(y-lastY)/dt*1000;              // pixels per second
+      if(speed>4500 && now>fastCool){ show(fastLines[fi++%fastLines.length]); fastCool=now+9000; }   // super fast, max once every 9s
+      lastY=y; lastT=now;
+    }
+    if(y>1500) wentDeep=true;                             // they scrolled far down already
+    if(wentDeep && y<120 && now>topCool){                 // ...and came back to the top
+      show('Nagbabasa ulit? Excited ka no? 😏'); topCool=now+20000; wentDeep=false;
+    }
+  },{passive:true});
+})();
+</script>
+
 <!-- ===== MUSIC BUTTON: a pink pickleball in the corner that spins while the song plays ===== -->
 <style>
 #musicBtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;width:60px;height:60px;border-radius:50%;border:3px solid var(--coral);
