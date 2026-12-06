@@ -486,13 +486,13 @@ button:disabled{opacity:.6;cursor:wait}
 .rc-note{max-width:520px;margin:22px auto 0;font-size:15px;color:var(--muted)}
 .tcard .rcbtn{width:100%;margin-bottom:10px}
 /* little pink paddle icon inside the Reclub buttons */
-.rcicon{width:24px;height:24px;flex:none}
+.rcbtn .rcicon{width:24px;height:24px;flex:none;display:inline-block;margin:0}   /* small paddle icon, same size everywhere */
 /* ----- Thank-you popup shown after a successful RSVP ----- */
 #thanks{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#5f6b7066;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s}
 #thanks.show{opacity:1;pointer-events:auto}
 .tcard{position:relative;max-width:420px;width:100%;text-align:center;background:var(--card);border:2.5px solid var(--rasp);border-radius:32px;padding:34px 26px 26px;box-shadow:10px 10px 0 var(--mint);transform:scale(.8) translateY(30px);transition:transform .5s cubic-bezier(.2,.9,.3,1.3)}
 #thanks.show .tcard{transform:none}
-.tcard svg{width:120px;height:90px;display:block;margin:0 auto 6px}
+.tcard > svg{width:120px;height:90px;display:block;margin:0 auto 6px}   /* only the heart drawing at the top */
 .tcard h3{font-family:Marcellus,serif;font-weight:400;color:var(--rasp);font-size:clamp(30px,6vw,38px);line-height:1.1;margin:0}
 .tcard p{color:var(--muted);margin:12px 0 22px}
 .tcard .date{display:block;color:var(--ink);font-weight:800;margin-top:6px}
