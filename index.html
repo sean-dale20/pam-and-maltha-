@@ -129,9 +129,72 @@ body.intro-on .hero,body.intro-on .hero *{animation-play-state:paused!important}
 #intro.open .flash{animation:iFlash 1.2s 1.4s ease-out forwards}
 @keyframes iFlash{30%{opacity:.85}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#intro *{animation:none!important;transition:none!important}}
+/* ================= "CAN'T SAY NO" QUESTION (first screen, before the envelope) ================= */
+#ask{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:20px 16px;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,#fff7f9 0%,#fbe3ea 45%,#f3c9d6 100%)}
+#ask.leave{animation:askOut .6s ease forwards}
+@keyframes askOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+body.ask-on #intro{display:none}                        /* the envelope waits until they say yes */
+#ask .ak-card{position:relative;width:min(440px,100%);min-height:430px;background:var(--card);border:2.5px solid var(--rasp);border-radius:32px;box-shadow:10px 10px 0 var(--mint);padding:28px 22px;text-align:center;overflow:hidden}
+#ask .ak-card.shake{animation:akShake .45s}
+@keyframes akShake{20%{transform:translateX(-8px) rotate(-1deg)}40%{transform:translateX(8px) rotate(1deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+#ask .ak-face{font-size:46px;line-height:1;margin-bottom:6px;display:inline-block}
+#ask .ak-face.pop{animation:akPop .4s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes akPop{0%{transform:scale(.4) rotate(-15deg)}100%{transform:none}}
+#ask h2{font-family:Marcellus,Georgia,serif;font-weight:400;color:var(--rasp);font-size:clamp(26px,7vw,34px);line-height:1.1;margin:0}
+#ask .ak-sub{color:var(--muted);margin:10px 0 0;font-size:16px}
+#ask .ak-area{position:relative;height:230px;margin-top:16px}
+/* YES grows every time they try No */
+#askYes{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(var(--grow,1));transition:transform .35s cubic-bezier(.2,.9,.3,1.4);width:auto;
+  font:800 20px "DM Sans",sans-serif;color:#fff;background:var(--rasp);border:0;border-radius:999px;padding:14px 34px;min-height:52px;cursor:pointer;box-shadow:0 6px 0 #8f3352;z-index:2;white-space:nowrap}
+/* NO runs away */
+#askNo{position:absolute;left:68%;top:78%;transform:translate(-50%,-50%) scale(var(--shrink,1));transition:left .3s cubic-bezier(.2,.9,.3,1.2),top .3s cubic-bezier(.2,.9,.3,1.2),transform .3s;width:auto;
+  font:700 15px "DM Sans",sans-serif;color:var(--slate);background:#fff;border:2px solid #e3c9cf;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;white-space:nowrap;z-index:3;touch-action:none}
+#askNo.wiggle{animation:akWig .35s}
+@keyframes akWig{25%{rotate:-8deg}75%{rotate:8deg}}
+#ask .ak-bubble{position:absolute;z-index:4;background:var(--rasp);color:#fff;font:700 12px "DM Sans",sans-serif;padding:5px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;animation:akBub 1.1s ease-out forwards}
+@keyframes akBub{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-14px) scale(1)}100%{opacity:0;transform:translate(-50%,-40px)}}
+#askEscape{position:absolute;left:0;right:0;bottom:12px;width:auto;background:none;border:0;color:var(--muted);font:600 13px "DM Sans",sans-serif;text-decoration:underline;cursor:pointer;min-height:36px;opacity:0;transition:opacity .6s}
+#askEscape.show{opacity:1}
+#ask .ak-result{padding:30px 6px}
+#ask .ak-result h3{font-family:Marcellus,Georgia,serif;font-weight:400;color:var(--rasp);font-size:30px;line-height:1.1;margin:8px 0}
+#ask .ak-result p{color:var(--muted);margin:8px 0 18px}
+#ask .ak-result button{width:auto;font:800 16px "DM Sans",sans-serif;color:#fff;background:var(--rasp);border:0;border-radius:999px;padding:12px 26px;min-height:48px;cursor:pointer;margin:4px}
+#ask .ak-result button.ghost{background:none;color:var(--rasp);border:2px solid var(--rasp)}
 </style>
 </head>
-<body class="intro-on">
+<body class="intro-on ask-on">
+
+<!-- ============ "CAN'T SAY NO" QUESTION (shown first) ============ -->
+<div id="ask">
+  <div class="ak-card" id="akCard">
+    <!-- the question -->
+    <div id="akQ">
+      <div class="ak-face" id="akFace" aria-hidden="true">😊</div>
+      <h2>Are you coming to Pam &amp; Maltha's Pickleball Party?</h2>
+      <p class="ak-sub">December 19 · 6PM · The Pickler's Place</p>
+      <div class="ak-area" id="akArea">
+        <button id="askYes" type="button">Yes!</button>
+        <button id="askNo" type="button">No</button>
+      </div>
+      <button id="askEscape" type="button" hidden>I really can't make it (huhu)</button>
+    </div>
+    <!-- they said yes -->
+    <div class="ak-result" id="akYesMsg" hidden>
+      <div class="ak-face">🏆</div>
+      <h3>Correct answer!</h3>
+      <p>Alam naming di mo kami matitiis 😎<br>Opening your invitation…</p>
+    </div>
+    <!-- they really can't come -->
+    <div class="ak-result" id="akNoMsg" hidden>
+      <div class="ak-face">💔</div>
+      <h3>Okay… pero tandaan mo 'to 😤</h3>
+      <p>Joke lang! We'll miss you. Pam and Maltha will save you a slice of cake… maybe. 🍰</p>
+      <button type="button" id="akChange">Wait, I changed my mind!</button>
+      <button type="button" class="ghost" id="akView">See the invitation anyway</button>
+    </div>
+  </div>
+</div>
 
 <!-- ============ OPENING COVER ============ -->
 <div id="intro" role="button" tabindex="0" aria-label="Tap to open your invitation">
@@ -877,6 +940,7 @@ button:disabled{opacity:.6;cursor:wait}
   }).catch(()=>{});
   // first tap anywhere starts the song once (if it didn't autoplay), then stops listening
   function firstTap(){
+    if(document.getElementById('intro')) return;     // wait: the envelope tap starts the song
     if(song.paused && !userPaused) playSong();
     starters.forEach(ev=>removeEventListener(ev,firstTap));
   }
@@ -1029,6 +1093,63 @@ button:disabled{opacity:.6;cursor:wait}
       paperRecipe(ctx,ctx.currentTime,master);
       setTimeout(()=>ctx.close(),3000);
     }catch(e){ /* if sound isn't available, the opening still works silently */ }
+  }
+
+  // ---------- "Can't say no" question (first screen) ----------
+  const lines=['Sure ka na?','Weh? Di nga?','Sige na please 🥺','Pam will cry 😭','Maltha will cry din 😭😭','May libreng food ah 🍕','Ayaw mo ng cake? 🎂','Sayang outfit mo 👗','May Hit a Prize pa naman 🎁','Isusumbong kita kay Mama','Hindi ka na namin bati 😤','I-unfriend ka na ba namin?','Wala kang choice 🤭','Error 404: "No" not found','Nasira na yung No button 🔧','Pindutin mo na kasi yung Yes 🙄','Ang kulit mo rin no?','Pinagod mo ko 😮‍💨','Okay fine… Yes na lang 😄'];
+  const faces=['😊','🤨','🥺','😢','😭','🤤','🎂','👀','🎁','😤','😠','💔','🤭','🤖','🔧','🙄','😑','😮‍💨','😄'];
+  const yesTexts=['Yes!','Yes!!','YES!','YES PLEASE','OO NA! 🙌','OBVIOUSLY YES','YES. FINAL ANSWER'];
+  const pops=['whoosh!','nope!','miss!','hehe','bleh 😛','too slow!','catch me!','lol'];
+  const askEl=document.getElementById('ask'), akCard=document.getElementById('akCard'), akArea=document.getElementById('akArea'),
+        askYes=document.getElementById('askYes'), askNo=document.getElementById('askNo'), askEsc=document.getElementById('askEscape'), akFace=document.getElementById('akFace');
+  let tries=0, lastDodge=0;
+  function akShow(id){ ['akQ','akYesMsg','akNoMsg'].forEach(k=>document.getElementById(k).hidden=(k!==id)); }
+  // the No button dodges, talks back, and shrinks; Yes grows
+  function runAway(e){
+    if(e) e.preventDefault();                       // stop the tap from "clicking" No
+    if(askNo.dataset.yes){ sayYes(); return; }      // No has turned into Yes
+    tries++; lastDodge=Date.now();
+    const i=Math.min(tries-1,lines.length-1);
+    const nb=askNo.getBoundingClientRect(), ab=akArea.getBoundingClientRect();
+    const bub=document.createElement('span'); bub.className='ak-bubble'; bub.textContent=pops[Math.floor(Math.random()*pops.length)];
+    bub.style.left=(nb.left-ab.left+nb.width/2)+'px'; bub.style.top=(nb.top-ab.top-6)+'px';
+    akArea.append(bub); setTimeout(()=>bub.remove(),1200);
+    askNo.textContent=lines[i];
+    akFace.textContent=faces[i]; akFace.classList.remove('pop'); void akFace.offsetWidth; akFace.classList.add('pop');
+    askYes.textContent=yesTexts[Math.min(Math.floor(tries/2),yesTexts.length-1)];
+    if([5,10,15].includes(tries)){ akCard.classList.remove('shake'); void akCard.offsetWidth; akCard.classList.add('shake'); }
+    if(i===lines.length-1){ askNo.dataset.yes='1'; askNo.style.background='var(--mint)'; askNo.style.borderColor='var(--teal)'; askNo.style.color='#3f7479'; }
+    // jump somewhere that doesn't cover Yes
+    const a=akArea.getBoundingClientRect(), y=askYes.getBoundingClientRect();
+    let x,top,guard=0,far=false;
+    do{ x=12+Math.random()*76; top=8+Math.random()*84;
+        const px=a.left+a.width*x/100, py=a.top+a.height*top/100;
+        far=Math.abs(px-(y.left+y.width/2))>y.width/2+70 || Math.abs(py-(y.top+y.height/2))>y.height/2+40;
+    }while(!far && ++guard<40);
+    askNo.style.left=x+'%'; askNo.style.top=top+'%';
+    askNo.style.setProperty('--shrink',Math.max(.6,1-tries*.04));
+    askYes.style.setProperty('--grow',Math.min(1.7,1+tries*.07));
+    askNo.classList.remove('wiggle'); void askNo.offsetWidth; askNo.classList.add('wiggle');
+    if(tries===12){ askEsc.hidden=false; requestAnimationFrame(()=>askEsc.classList.add('show')); }
+  }
+  askNo.addEventListener('touchstart',e=>{ e.preventDefault(); runAway(); },{passive:false});   // phones
+  askNo.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') runAway(e); });         // mouse
+  askNo.addEventListener('mouseenter',()=>runAway());                                           // computer: runs before you can click
+  askNo.addEventListener('click',e=>{ e.preventDefault(); runAway(); });                        // keyboard
+  // Yes: confetti, "Correct answer!", then the envelope appears
+  function sayYes(){
+    akShow('akYesMsg'); if(!still) confetti();
+    setTimeout(goToEnvelope,1800);
+  }
+  askYes.addEventListener('click',()=>{ if(Date.now()-lastDodge>450) sayYes(); });   // ignore near-miss taps
+  askEsc.addEventListener('click',()=>akShow('akNoMsg'));
+  document.getElementById('akChange').addEventListener('click',()=>{ tries=0; delete askNo.dataset.yes; askNo.style.cssText=''; askNo.textContent='No'; askYes.textContent='Yes!'; askYes.style.removeProperty('--grow'); akFace.textContent='😊'; askEsc.hidden=true; askEsc.classList.remove('show'); akShow('akQ'); });
+  document.getElementById('akView').addEventListener('click',goToEnvelope);
+  // hide the question and show the envelope (its entrance animation starts now)
+  function goToEnvelope(){
+    askEl.classList.add('leave');
+    document.body.classList.remove('ask-on');
+    setTimeout(()=>askEl.remove(),700);
   }
 }
 </script>
