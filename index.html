@@ -170,6 +170,12 @@ body.ask-on #intro{display:none}                        /* the envelope waits un
 /* the little tail under the bubble always points down at No, even when the bubble is nudged */
 #askNo .ak-line::after{content:"";position:absolute;top:100%;left:calc(50% - var(--sx,0px));margin-left:-6px;border:6px solid transparent;border-top-color:var(--rasp)}
 @keyframes akLinePop{from{opacity:0;scale:.6}}
+/* when No finally turns into "YES! 😄": a big green button that gently pulses */
+#askNo.turned,#askNo.turned.free{background:#2fa866;color:#fff;border-color:#23874f;
+  font-size:26px;font-weight:800;padding:16px 40px;border-radius:999px;
+  box-shadow:0 6px 0 #1f7a47,0 10px 24px #2fa86655;animation:akTurnPulse 1.2s ease-in-out infinite}
+@keyframes akTurnPulse{50%{scale:1.06}}
+#askNo.turned .ak-line{font-size:11.5px}                           /* bubble text stays small */
 #askNo.free .ak-line{background:#fff;color:var(--rasp);box-shadow:0 4px 14px #0003}            /* white bubble on the big pink YES */
 #askNo.free .ak-line::after{border-top-color:#fff}
 
