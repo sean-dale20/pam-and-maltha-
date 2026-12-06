@@ -456,6 +456,7 @@ body.ask-on #intro{display:none}                        /* the envelope waits un
       <div><b id="cdS">00</b><small>Secs</small></div>
     </div>
     <p class="rv" id="cdNote" style="color:var(--muted);margin-top:18px">until we serve it up on December 19</p>
+    <p class="cd-fun rv" id="cdFun" aria-live="polite"></p>   <!-- funny line that changes as the party gets closer -->
   </div>
 </section>
 
@@ -783,11 +784,45 @@ button:disabled{opacity:.6;cursor:wait}
 
 <!-- ===== FOOTER ===== -->
 <style>
+/* funny countdown line: a small pink pill that changes every day */
+.cd-fun{display:inline-block;margin:10px auto 0;padding:7px 14px;border-radius:999px;background:#fff;border:1.5px dashed var(--rasp);
+  color:var(--rasp);font:700 14px/1.35 "DM Sans",sans-serif;max-width:92%}
+.cd-fun:empty{display:none}
+.cd-fun.new{animation:cdFunPop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes cdFunPop{from{scale:.7;opacity:0}}
+
+/* ===== RALLY FOOTER: two paddles hitting a ball back and forth forever ===== */
+.rally{position:relative;width:min(280px,80vw);height:70px;margin:0 auto 18px}
+.rally .pad{position:absolute;bottom:4px;width:30px;height:52px;transform-origin:50% 92%}   /* pivot near the handle */
+.rally .pad.l{left:0;animation:padL 2.4s linear infinite}
+.rally .pad.r{right:0;animation:padR 2.4s linear infinite}
+/* left paddle: winds up, swings when the ball arrives (0%/100%), follows through */
+@keyframes padL{0%{rotate:18deg}12%{rotate:0deg}80%{rotate:0deg}92%{rotate:-16deg}100%{rotate:18deg}}
+/* right paddle: same swing, mirrored, hits when the ball arrives in the middle of the loop (50%) */
+@keyframes padR{0%{rotate:0deg}30%{rotate:0deg}42%{rotate:16deg}50%{rotate:-18deg}62%{rotate:0deg}100%{rotate:0deg}}
+/* the ball: outer part slides left<->right, inner part makes the little arc over the "net" */
+.rally .bx{position:absolute;left:24px;right:24px;bottom:30px;height:14px}
+.rally .bx i{position:absolute;left:0;top:0;width:14px;height:14px;animation:ballX 2.4s linear infinite}
+.rally .bx b{display:block;width:14px;height:14px;border-radius:50%;background:var(--pinkball);border:2px solid var(--coral);box-sizing:border-box;
+  animation:ballY 1.2s ease-in-out infinite}
+@keyframes ballX{0%,100%{left:0}50%{left:calc(100% - 14px)}}
+@keyframes ballY{0%,100%{translate:0 0}50%{translate:0 -30px}}
+.rally .net{position:absolute;left:50%;bottom:4px;width:2px;height:22px;background:var(--teal);opacity:.55;border-radius:2px}   /* little net in the middle */
+.rally .ground{position:absolute;left:8px;right:8px;bottom:3px;height:2px;background:#e8cbd2;border-radius:2px}
+.foot .see{font:700 15px/1.3 "DM Sans",sans-serif;color:var(--teal);margin-bottom:16px}
 .foot{text-align:center;padding:36px 18px calc(100px + env(safe-area-inset-bottom));color:var(--slate)}
 .foot .sig{font-family:Marcellus,serif;font-size:24px;color:var(--rasp)}
 .foot small{display:block;font-family:"Josefin Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;font-size:13px;margin-top:6px}
 </style>
 <footer class="foot">
+  <!-- rally animation: teal paddle vs pink paddle -->
+  <div class="rally" aria-hidden="true">
+    <div class="ground"></div><div class="net"></div>
+    <div class="pad l"><svg viewBox="0 0 30 52" aria-hidden="true"><rect x="12" y="34" width="6" height="17" rx="3" fill="#5f6b70"/><ellipse cx="15" cy="18" rx="13" ry="16" fill="var(--card)" stroke="var(--teal)" stroke-width="3"/></svg></div>
+    <div class="pad r"><svg viewBox="0 0 30 52" aria-hidden="true"><rect x="12" y="34" width="6" height="17" rx="3" fill="#5f6b70"/><ellipse cx="15" cy="18" rx="13" ry="16" fill="var(--card)" stroke="var(--rasp)" stroke-width="3"/></svg></div>
+    <div class="bx"><i><b></b></i></div>
+  </div>
+  <div class="see">See you on the court! 🏓</div>
   <div class="sig">With love, Pam &amp; Maltha</div>
   <small>The Double Serve · 12.19.2026</small>
 </footer>
@@ -986,6 +1021,29 @@ button:disabled{opacity:.6;cursor:wait}
     const sec=Math.floor(left%6e4/1000);
     setNum(cdEls.D,d); setNum(cdEls.H,h); setNum(cdEls.M,m); setNum(cdEls.S,sec);
     if(PARTY<=Date.now()) document.getElementById('cdNote').textContent="It's party time!";
+    funLine();
+  }
+  // Funny line under the countdown: picks a line based on how many days are left (Philippine time)
+  let lastFun='';
+  function funLine(){
+    const now=Date.now(), PH=8*36e5;                                   // Philippines is UTC+8
+    const today=Date.parse(new Date(now+PH).toISOString().slice(0,10)); // today's date in PH (midnight)
+    const days=Math.round((Date.parse('2026-12-19')-today)/864e5);      // whole days until Dec 19
+    let t;
+    if(days>=14) t='Malayo pa, pero i-save mo na ang date ha 📅';
+    else if(days>=10) t=Math.floor((PARTY-now)/864e5)+' days na lang! Mag-practice ka na!! 🏓';   // same number as the countdown boxes
+    else if(days>=7) t='Isang linggo na lang! Hanapin mo na yung paddle mo 🔎';
+    else if(days>=4) t='Mag-stretching ka na, baka ma-pulled muscle ka 🤸';
+    else if(days===3) t='3 days na lang, bawal na ang excuses 🙅';
+    else if(days===2) t='2 days na lang! Ihanda na ang outfit at rubber shoes 👟';
+    else if(days===1) t='BUKAS NA! Matulog nang maaga ha 😴';
+    else if(days===0 && now<PARTY) t='TODAY NA! Kita-kits mamayang 6PM 🎉';
+    else if(days===0 || (days===-1 && new Date(now+PH).getUTCHours()<1)) t='Nagsisimula na kami! Nasaan ka na? 🏃💨';
+    else t='Salamat sa pagpunta! Ang saya natin 💕';
+    if(t!==lastFun){                                                    // only redraw when the line changes
+      lastFun=t; const el=document.getElementById('cdFun');
+      el.textContent=t; el.classList.remove('new'); void el.offsetWidth; el.classList.add('new');
+    }
   }
   tick(); setInterval(tick,1000);
 
@@ -1164,8 +1222,8 @@ button:disabled{opacity:.6;cursor:wait}
   }
 
   // ---------- "Can't say no" question (first screen) ----------
-  const lines=['Sure ka na?','Weh? Di nga?','Sige na please 🥺','Pam will cry 😭','Maltha will cry din 😭😭','May libreng food ah 🍕','Ayaw mo ng cake? 🎂','Sayang outfit mo 👗','May Hit a Prize pa naman 🎁','Isusumbong kita kay Mama','Hindi ka na namin bati 😤','I-unfriend ka na ba namin?','Wala kang choice 🤭','Error 404: "No" not found','Nasira na yung No button 🔧','Pindutin mo na kasi yung Yes 🙄','Ang kulit mo rin no?','Pinagod mo ko 😮‍💨','Hala, naging YES na rin ako 😂'];
-  const faces=['😊','🤨','🥺','😢','😭','🤤','🎂','👀','🎁','😤','😠','💔','🤭','🤖','🔧','🙄','😑','😮‍💨','😄'];
+  const lines=['Hala ka 🥹','Sure ka na?','Weh? Di nga?','Sige na please 🥺','Pam will cry 😭','Maltha will cry din 😭😭','May libreng food ah 🍕','Ayaw mo ng cake? 🎂','May Hit a Prize pa naman 🎁','Isusumbong kita kay Mama','Hindi ka na namin bati 😤','I-unfriend ka na ba namin?','Wala kang choice 🤭','Error 404: "No" not found','Nasira na yung No button 🔧','Pindutin mo na kasi yung Yes 🙄','Ang kulit mo rin no?','Ano ba, pagod na ko! Mag-YES ka na!! 😮‍💨','Hala, naging YES na rin ako 😂'];
+  const faces=['🥹','😊','🤨','🥺','😢','😭','🤤','🎂','🎁','😤','😠','💔','🤭','🤖','🔧','🙄','😑','😮‍💨','😄'];
   const yesTexts=['Yes!','Yes!!','YES!','YES PLEASE','UmOO kana kasi! 🙌','OBVIOUSLY YES','YES. FINAL ANSWER'];
   const askEl=document.getElementById('ask'), akCard=document.getElementById('akCard'), akArea=document.getElementById('akArea'),
         askYes=document.getElementById('askYes'), askNo=document.getElementById('askNo'), akFace=document.getElementById('akFace');
