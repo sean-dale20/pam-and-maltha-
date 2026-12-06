@@ -148,7 +148,7 @@ body.ask-on #intro{display:none}                        /* the envelope waits un
 #askYes{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(var(--grow,1));transform-origin:center;transition:transform .35s cubic-bezier(.2,.9,.3,1.4),inset .5s,border-radius .5s,font-size .5s;width:auto;
   font:800 20px "DM Sans",sans-serif;color:#fff;background:var(--rasp);border:0;border-radius:999px;padding:14px 34px;min-height:52px;cursor:pointer;box-shadow:0 6px 0 #8f3352;z-index:2;white-space:nowrap}
 /* NO runs away */
-#askNo{position:absolute;left:68%;top:78%;transform:translate(-50%,-50%) scale(var(--shrink,1));transition:left .3s cubic-bezier(.2,.9,.3,1.2),top .3s cubic-bezier(.2,.9,.3,1.2),transform .3s;width:auto;
+#askNo{position:absolute;left:50%;top:88%;transform:translate(-50%,-50%) scale(var(--shrink,1));transition:left .3s cubic-bezier(.2,.9,.3,1.2),top .3s cubic-bezier(.2,.9,.3,1.2),transform .3s;width:auto;
   font:700 15px "DM Sans",sans-serif;color:var(--slate);background:#fff;border:2px solid #e3c9cf;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;white-space:nowrap;z-index:3;touch-action:none}
 #askNo.wiggle{animation:akWig .35s}
 /* the final stage: Yes takes over the WHOLE screen (clean edges, nothing cut off) */
@@ -159,20 +159,20 @@ body.ask-on #intro{display:none}                        /* the envelope waits un
 /* in the full-screen stage, No and the escape link float above the giant Yes */
 #askNo.free{position:fixed;z-index:21;box-shadow:0 4px 14px #0003}
 @keyframes akWig{25%{rotate:-8deg}75%{rotate:8deg}}
-/* the funny line sits in a speech bubble on top of the No button and moves with it */
-#ask .ak-line,#askNo .ak-line{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(calc(-50% + var(--dx,0px)));
-  background:var(--rasp);color:#fff;font:700 13px "DM Sans",sans-serif;padding:6px 12px;border-radius:14px;white-space:nowrap;pointer-events:none;
-  box-shadow:0 4px 12px #b84a6c40;opacity:0;transition:opacity .2s}
+/* the funny line: a small, wide (sideways) speech bubble ON TOP of the No button, moves with it */
+#askNo .ak-line{position:absolute;left:50%;bottom:calc(100% + 10px);
+  transform:translateX(calc(-50% + var(--sx,0px)));               /* --sx nudges it left/right to stay on screen */
+  background:var(--rasp);color:#fff;font:700 11.5px/1.25 "DM Sans",sans-serif;padding:5px 11px;border-radius:12px;
+  width:max-content;max-width:var(--mw,300px);white-space:nowrap;text-align:center;pointer-events:none;
+  box-shadow:0 3px 10px #b84a6c40;opacity:0;transition:opacity .2s}
+#askNo .ak-line.wrap{white-space:normal}                           /* only wraps if the screen is too narrow */
 #askNo .ak-line.on{opacity:1;animation:akLinePop .35s cubic-bezier(.2,1.5,.4,1)}
-#askNo .ak-line::after{content:"";position:absolute;left:calc(50% - var(--dx,0px));top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--rasp)}   /* little tail pointing at No */
+/* the little tail under the bubble always points down at No, even when the bubble is nudged */
+#askNo .ak-line::after{content:"";position:absolute;top:100%;left:calc(50% - var(--sx,0px));margin-left:-6px;border:6px solid transparent;border-top-color:var(--rasp)}
+@keyframes akLinePop{from{opacity:0;scale:.6}}
 #askNo.free .ak-line{background:#fff;color:var(--rasp);box-shadow:0 4px 14px #0003}            /* white bubble on the big pink YES */
 #askNo.free .ak-line::after{border-top-color:#fff}
-/* the ending: No gives up and becomes another big YES button */
-#askNo.turned{font:800 30px "DM Sans",sans-serif;color:#3f7479;background:var(--mint);border:3px solid var(--teal);padding:16px 40px;min-height:64px;
-  box-shadow:0 6px 0 #6fa3a8;transform:translate(-50%,-50%) scale(1);animation:akTurn .6s cubic-bezier(.2,1.6,.4,1)}
-@keyframes akTurn{0%{transform:translate(-50%,-50%) scale(.6) rotate(-10deg)}60%{transform:translate(-50%,-50%) scale(1.15) rotate(4deg)}}
-#askNo.turned .ak-line{font-size:14px}
-@keyframes akLinePop{from{transform:translateX(calc(-50% + var(--dx,0px))) scale(.6)}}
+
 #ask .ak-bubble{position:absolute;z-index:4;background:var(--rasp);color:#fff;font:700 12px "DM Sans",sans-serif;padding:5px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;animation:akBub 1.1s ease-out forwards}
 @keyframes akBub{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-14px) scale(1)}100%{opacity:0;transform:translate(-50%,-40px)}}
 /* ----- elegant "yes" moment ----- */
@@ -222,7 +222,7 @@ body.ask-on #intro{display:none}                        /* the envelope waits un
       <p class="ak-sub">December 19 · 6PM · The Pickler's Place</p>
       <div class="ak-area" id="akArea">
         <button id="askYes" type="button">Yes!</button>
-        <button id="askNo" type="button">No<span class="ak-line" id="akLine" aria-live="polite"></span></button>
+        <button id="askNo" type="button">No<span class="ak-line on" id="akLine" aria-live="polite">Subukan mo lang mag‑No dyan 😤</span></button>
       </div>
     </div>
     <!-- they said yes: an elegant moment before the envelope -->
@@ -1166,11 +1166,18 @@ button:disabled{opacity:.6;cursor:wait}
   let tries=0, lastDodge=0;
   function keepLineOnScreen(){
     const l=document.getElementById('akLine'); if(!l) return;
-    l.style.setProperty('--dx','0px');
-    const r=l.getBoundingClientRect(), m=8; let dx=0;
-    if(r.left<m) dx=m-r.left; else if(r.right>innerWidth-m) dx=innerWidth-m-r.right;
-    l.style.setProperty('--dx',dx+'px');
+    const m=8, maxW=innerWidth-m*2;                                 // keep 8px from the screen edges
+    l.style.setProperty('--sx','0px'); l.style.setProperty('--mw',Math.min(300,maxW)+'px');
+    l.classList.toggle('wrap', l.scrollWidth>maxW);                 // too long for this screen? let it wrap
+    const r=askNo.getBoundingClientRect(), w=l.offsetWidth;
+    const mid=r.left+r.width/2;                                     // bubble is centered over No by default
+    let sx=0;
+    if(mid-w/2<m) sx=m-(mid-w/2);                                   // sticking out on the left: push right
+    else if(mid+w/2>innerWidth-m) sx=(innerWidth-m)-(mid+w/2);      // sticking out on the right: push left
+    const lim=w/2-14; sx=Math.max(-lim,Math.min(lim,sx));           // keep the tail under the bubble
+    l.style.setProperty('--sx',sx+'px');
   }
+  setTimeout(keepLineOnScreen,300);                 // position the first bubble nicely
   function akShow(id){ ['akQ','akYesMsg'].forEach(k=>document.getElementById(k).hidden=(k!==id)); }
   // the No button dodges, talks back, and shrinks; Yes grows
   function runAway(e){
