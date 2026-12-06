@@ -694,6 +694,10 @@ input:focus,textarea:focus,button:focus-visible{outline:4px solid var(--mint);ou
 button{font:inherit;font-weight:800;font-size:18px;min-height:52px;width:100%;border:0;border-radius:999px;background:var(--rasp);color:#fff;cursor:pointer;transition:transform .15s}
 button:hover{transform:translateY(-2px)}
 button:disabled{opacity:.6;cursor:wait}
+/* while the RSVP saves: smaller text with side padding, balanced on up to 2 lines, same button height */
+#send.saving{opacity:1;font-size:15px;line-height:1.2;padding:6px 26px;text-wrap:balance;background:#c45d7c}
+#send.saving span{display:inline-block;animation:saveIn .3s ease-out}   /* each new line fades/slides in */
+@keyframes saveIn{from{opacity:0;transform:translateY(6px)}}
 .link{background:none;color:var(--muted);font-size:15px;min-height:44px;text-decoration:underline;margin-top:6px}
 #msg{min-height:24px;margin-top:12px;font-weight:600}
 /* friendly note for people who already RSVP'd on this phone */
@@ -960,9 +964,10 @@ button:disabled{opacity:.6;cursor:wait}
     send.disabled=true; msg.textContent='';
     // funny "saving" messages on the button while the RSVP saves (each shows ~0.8s)
     const savingLines=['Sinasabi kay Pam na pupunta ka… 📣','Sinasabi kay Maltha na pupunta ka… 📣','Kinikilig na sila! 🥹','Tumatalon na sila sa tuwa! 🎉'];
-    let si=0; send.textContent=savingLines[0];
-    const saveTimer=setInterval(()=>{ if(si<savingLines.length-1) send.textContent=savingLines[++si]; },800);
-    const stopSaving=()=>{ clearInterval(saveTimer); send.textContent='Count me in!'; };   // put the normal button text back
+    const setLine=t=>{ const sp=document.createElement('span'); sp.textContent=t; send.replaceChildren(sp); };   // new span = replays the fade-in
+    let si=0; send.classList.add('saving'); setLine(savingLines[0]);
+    const saveTimer=setInterval(()=>{ if(si<savingLines.length-1) setLine(savingLines[++si]); },800);
+    const stopSaving=()=>{ clearInterval(saveTimer); send.classList.remove('saving'); send.textContent='Count me in!'; };   // back to normal
     // Insert one row into the "rsvps" table. Guests can insert but never read (see the SQL policies).
     if(!sb){ stopSaving(); msg.textContent='Could not connect. Please refresh the page and try again.'; send.disabled=false; return; }
     const onReclub=form.querySelector('input[name=reclub]:checked').value==='yes';   // true if they picked "Yes"
