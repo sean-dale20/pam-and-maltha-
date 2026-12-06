@@ -135,7 +135,7 @@ body.intro-on .hero,body.intro-on .hero *{animation-play-state:paused!important}
 #ask.leave{animation:askOut .6s ease forwards}
 @keyframes askOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
 body.ask-on #intro{display:none}                        /* the envelope waits until they say yes */
-#ask .ak-card{position:relative;width:min(440px,100%);min-height:430px;background:var(--card);border:2.5px solid var(--rasp);border-radius:32px;box-shadow:10px 10px 0 var(--mint);padding:28px 22px;text-align:center;overflow:hidden}
+#ask .ak-card{position:relative;width:min(440px,100%);min-height:430px;background:var(--card);border:2.5px solid var(--rasp);border-radius:32px;box-shadow:10px 10px 0 var(--mint);padding:28px 22px;text-align:center;overflow:visible}   /* visible: the growing Yes is never clipped by the card */
 #ask .ak-card.shake{animation:akShake .45s}
 @keyframes akShake{20%{transform:translateX(-8px) rotate(-1deg)}40%{transform:translateX(8px) rotate(1deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 #ask .ak-face{font-size:46px;line-height:1;margin-bottom:6px;display:inline-block}
@@ -145,17 +145,53 @@ body.ask-on #intro{display:none}                        /* the envelope waits un
 #ask .ak-sub{color:var(--muted);margin:10px 0 0;font-size:16px}
 #ask .ak-area{position:relative;height:230px;margin-top:16px}
 /* YES grows every time they try No */
-#askYes{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(var(--grow,1));transition:transform .35s cubic-bezier(.2,.9,.3,1.4);width:auto;
+#askYes{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(var(--grow,1));transform-origin:center;transition:transform .35s cubic-bezier(.2,.9,.3,1.4),inset .5s,border-radius .5s,font-size .5s;width:auto;
   font:800 20px "DM Sans",sans-serif;color:#fff;background:var(--rasp);border:0;border-radius:999px;padding:14px 34px;min-height:52px;cursor:pointer;box-shadow:0 6px 0 #8f3352;z-index:2;white-space:nowrap}
 /* NO runs away */
 #askNo{position:absolute;left:68%;top:78%;transform:translate(-50%,-50%) scale(var(--shrink,1));transition:left .3s cubic-bezier(.2,.9,.3,1.2),top .3s cubic-bezier(.2,.9,.3,1.2),transform .3s;width:auto;
   font:700 15px "DM Sans",sans-serif;color:var(--slate);background:#fff;border:2px solid #e3c9cf;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;white-space:nowrap;z-index:3;touch-action:none}
 #askNo.wiggle{animation:akWig .35s}
+/* the final stage: Yes takes over the WHOLE screen (clean edges, nothing cut off) */
+#askYes.full{position:fixed;inset:0;left:0;top:0;transform:none;border-radius:0;box-shadow:none;z-index:20;
+  font-size:clamp(56px,18vw,150px);line-height:1;white-space:normal;padding:24px;animation:akFull .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes akFull{from{clip-path:circle(12% at 50% 45%)}to{clip-path:circle(150% at 50% 45%)}}
+#askYes.full small{display:block;font-size:16px;font-weight:600;opacity:.85;margin-top:16px;letter-spacing:.02em}
+/* in the full-screen stage, No and the escape link float above the giant Yes */
+#askNo.free{position:fixed;z-index:21;box-shadow:0 4px 14px #0003}
+#askEscape.free{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:21;color:#fff;opacity:.9}
 @keyframes akWig{25%{rotate:-8deg}75%{rotate:8deg}}
 #ask .ak-bubble{position:absolute;z-index:4;background:var(--rasp);color:#fff;font:700 12px "DM Sans",sans-serif;padding:5px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;animation:akBub 1.1s ease-out forwards}
 @keyframes akBub{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-14px) scale(1)}100%{opacity:0;transform:translate(-50%,-40px)}}
 #askEscape{position:absolute;left:0;right:0;bottom:12px;width:auto;background:none;border:0;color:var(--muted);font:600 13px "DM Sans",sans-serif;text-decoration:underline;cursor:pointer;min-height:36px;opacity:0;transition:opacity .6s}
 #askEscape.show{opacity:1}
+/* ----- elegant "yes" moment ----- */
+#ask .ak-win{padding:22px 6px 10px}
+/* the crossed paddles swing in and meet in the middle, then sway gently */
+#ask .win-art{position:relative;width:170px;height:138px;margin:0 auto 10px}
+#ask .win-art svg{width:100%;height:100%;display:block;overflow:visible}
+#ask .win-art .pl,#ask .win-art .pr{transform-box:view-box;transform-origin:80px 100px}   /* pivot where the handles cross */
+#ask .win-art .pl{animation:winL .8s cubic-bezier(.2,1.3,.4,1) both,winSwayL 4s .8s ease-in-out infinite}
+#ask .win-art .pr{animation:winR .8s .1s cubic-bezier(.2,1.3,.4,1) both,winSwayR 4s .9s ease-in-out infinite}
+@keyframes winL{from{opacity:0;transform:translate(-30px,10px) rotate(-25deg)}}
+@keyframes winR{from{opacity:0;transform:translate(30px,10px) rotate(25deg)}}
+@keyframes winSwayL{50%{transform:rotate(-3deg)}}
+@keyframes winSwayR{50%{transform:rotate(3deg)}}
+#ask .win-spark{position:absolute;width:16px;height:16px;fill:#e9b44c;animation:winTw 2.2s ease-in-out infinite}   /* soft gold glints */
+#ask .win-spark svg{width:100%;height:100%;display:block}
+#ask .win-spark.s1{left:4px;top:18px}#ask .win-spark.s2{right:2px;bottom:24px;width:12px;height:12px;animation-delay:1.1s}
+@keyframes winTw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1) rotate(45deg);opacity:1}}
+#ask .win-kick{font-family:Marcellus,Georgia,serif;letter-spacing:.32em;color:var(--slate);font-size:12px;animation:winUp .6s .25s both}
+#ask .ak-win .win-title{font-family:Marcellus,Georgia,serif;font-weight:400;color:var(--rasp);font-size:clamp(28px,7.5vw,34px);line-height:1.1;margin:8px 0 6px;text-wrap:balance;animation:winUp .6s .4s both}
+#ask .ak-win .win-text{color:var(--slate);margin:0 0 14px;animation:winUp .6s .55s both}
+#ask .ak-win .win-text em{font-family:"Playfair Display",Georgia,serif}
+@keyframes winUp{from{opacity:0;transform:translateY(10px)}}
+/* flourish divider that draws out from the middle */
+#ask .win-flourish{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 16px;color:var(--teal);font-size:11px}
+#ask .win-flourish span{height:1.5px;width:70px;background:linear-gradient(90deg,transparent,var(--teal));transform-origin:right;animation:winLine .7s .7s ease-out both}
+#ask .win-flourish span:last-child{background:linear-gradient(90deg,var(--teal),transparent);transform-origin:left}
+#ask .win-flourish b{animation:winUp .5s .7s both}
+@keyframes winLine{from{transform:scaleX(0)}}
+#ask .win-load{display:block;color:var(--muted);margin-top:10px;font-size:13px;letter-spacing:.04em}
 #ask .ak-result{padding:30px 6px}
 #ask .ak-result h3{font-family:Marcellus,Georgia,serif;font-weight:400;color:var(--rasp);font-size:30px;line-height:1.1;margin:8px 0}
 #ask .ak-result p{color:var(--muted);margin:8px 0 18px}
@@ -179,11 +215,35 @@ body.ask-on #intro{display:none}                        /* the envelope waits un
       </div>
       <button id="askEscape" type="button" hidden>I really can't make it (huhu)</button>
     </div>
-    <!-- they said yes -->
-    <div class="ak-result" id="akYesMsg" hidden>
-      <div class="ak-face">🏆</div>
-      <h3>Correct answer!</h3>
-      <p>Alam naming di mo kami matitiis 😎<br>Opening your invitation…</p>
+    <!-- they said yes: an elegant moment before the envelope -->
+    <div class="ak-result ak-win" id="akYesMsg" hidden>
+      <div class="win-art" aria-hidden="true">                       <!-- crossed paddles from the flyer -->
+        <svg viewBox="0 0 160 130" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <!-- teal paddle (left) -->
+          <g class="pl"><g transform="rotate(-24 70 70)">
+            <rect x="44" y="10" width="52" height="66" rx="18" fill="#fcf8ed" stroke="#6fa3a8" stroke-width="3"/>
+            <path d="M62 76v30a8 8 0 0 0 16 0V76" fill="#fcf8ed" stroke="#6fa3a8" stroke-width="3"/>
+            <path d="M63 86l14 3M63 95l14 3" stroke="#6fa3a8" stroke-width="1.6"/>
+          </g></g>
+          <!-- raspberry paddle (right) -->
+          <g class="pr"><g transform="rotate(24 90 70)">
+            <rect x="64" y="10" width="52" height="66" rx="18" fill="#fcf8ed" stroke="#b84a6c" stroke-width="3"/>
+            <path d="M82 76v30a8 8 0 0 0 16 0V76" fill="#fcf8ed" stroke="#b84a6c" stroke-width="3"/>
+            <path d="M83 86l14 3M83 95l14 3" stroke="#b84a6c" stroke-width="1.6"/>
+          </g></g>
+          <!-- bow where the handles cross -->
+          <path d="M80 92c-12-10-22-2-16 6 4 4 12 0 16-6Zm0 0c12-10 22-2 16 6-4 4-12 0-16-6Zm0 0l-6 16m6-16l6 16" fill="#f9c1ce" stroke="#b84a6c" stroke-width="2"/>
+          <circle cx="80" cy="92" r="3.4" fill="#b84a6c"/>
+          <!-- a little pickleball -->
+          <g transform="translate(132 26)"><circle r="11" fill="#ceece5" stroke="#6fa3a8" stroke-width="2"/><g fill="#fff" stroke="#6fa3a8" stroke-width="1"><circle cx="-4" cy="-4" r="2"/><circle cx="4" cy="-3" r="2"/><circle cx="0" cy="3" r="2"/></g></g>
+        </svg>
+        <span class="win-spark s1"><svg viewBox="0 0 40 40"><path d="M20 0Q23 17 40 20Q23 23 20 40Q17 23 0 20Q17 17 20 0Z"/></svg></span><span class="win-spark s2"><svg viewBox="0 0 40 40"><path d="M20 0Q23 17 40 20Q23 23 20 40Q17 23 0 20Q17 17 20 0Z"/></svg></span>
+      </div>
+      <div class="win-kick">THE DOUBLE SERVE</div>
+      <h3 class="win-title">We knew you'd say yes</h3>
+      <p class="win-text"><em>Alam naming di mo kami matitiis</em> 😊</p>
+      <div class="win-flourish" aria-hidden="true"><span></span><b>◆</b><span></span></div>   <!-- line · diamond · line -->
+      <small class="win-load">Here comes your invitation… 💌</small>
     </div>
     <!-- they really can't come -->
     <div class="ak-result" id="akNoMsg" hidden>
@@ -1116,19 +1176,53 @@ button:disabled{opacity:.6;cursor:wait}
     akArea.append(bub); setTimeout(()=>bub.remove(),1200);
     askNo.textContent=lines[i];
     akFace.textContent=faces[i]; akFace.classList.remove('pop'); void akFace.offsetWidth; akFace.classList.add('pop');
-    askYes.textContent=yesTexts[Math.min(Math.floor(tries/2),yesTexts.length-1)];
+    if(!askYes.classList.contains('full')) askYes.textContent=yesTexts[Math.min(Math.floor(tries/2),yesTexts.length-1)];
     if([5,10,15].includes(tries)){ akCard.classList.remove('shake'); void akCard.offsetWidth; akCard.classList.add('shake'); }
     if(i===lines.length-1){ askNo.dataset.yes='1'; askNo.style.background='var(--mint)'; askNo.style.borderColor='var(--teal)'; askNo.style.color='#3f7479'; }
-    // jump somewhere that doesn't cover Yes
-    const a=akArea.getBoundingClientRect(), y=askYes.getBoundingClientRect();
-    let x,top,guard=0,far=false;
-    do{ x=12+Math.random()*76; top=8+Math.random()*84;
-        const px=a.left+a.width*x/100, py=a.top+a.height*top/100;
-        far=Math.abs(px-(y.left+y.width/2))>y.width/2+70 || Math.abs(py-(y.top+y.height/2))>y.height/2+40;
-    }while(!far && ++guard<40);
-    askNo.style.left=x+'%'; askNo.style.top=top+'%';
-    askNo.style.setProperty('--shrink',Math.max(.6,1-tries*.04));
-    askYes.style.setProperty('--grow',Math.min(1.7,1+tries*.07));
+    // Yes keeps getting bigger (no limit)...
+    const grow=1+tries*0.1;
+    askYes.style.setProperty('--grow',grow);
+    askNo.style.setProperty('--shrink',Math.max(.75,1-tries*.02));
+    // ...and when it would reach the screen edges, it becomes a clean full-screen YES instead of getting cut off
+    const baseW=askYes.offsetWidth, baseH=askYes.offsetHeight;
+    if(!askYes.classList.contains('full') && (baseW*grow>Math.min(innerWidth*0.86,460) || baseH*grow>innerHeight*0.5)){
+      askYes.classList.add('full');
+      askYes.innerHTML='YES!!! 🎉<small>(tap anywhere, wala ka nang takas 😂)</small>';
+      document.querySelector('#ask').append(askYes);            // lift it out of the card so it covers the screen
+      askNo.classList.add('free'); askEsc.classList.add('free');
+      document.querySelector('#ask').append(askNo,askEsc);
+    }
+    if(askNo.classList.contains('free')){
+      // full-screen stage: No hops around anywhere on the screen, on top of the giant Yes
+      // place it in pixels so the WHOLE button always stays on screen, even with long text
+      requestAnimationFrame(()=>{
+        const bw=askNo.offsetWidth*Math.max(.75,1-tries*.02), bh=askNo.offsetHeight, m=12;
+        const minX=m+bw/2, maxX=innerWidth-m-bw/2, minY=m+bh/2+40, maxY=innerHeight-m-bh/2-70;   // keep clear of the top and the escape link
+        askNo.style.left=(minX+Math.random()*Math.max(0,maxX-minX))+'px';
+        // stay above or below the big "YES!!!" text in the middle, never on top of it
+        const topZone=Math.random()<.5;
+        const y1=topZone?minY:innerHeight*0.64, y2=topZone?innerHeight*0.3:maxY;
+        askNo.style.top=(y1+Math.random()*Math.max(0,y2-y1))+'px';
+      });
+    }else{
+      // normal stage: jump somewhere in the button area that doesn't cover Yes
+      const a=akArea.getBoundingClientRect(), y=askYes.getBoundingClientRect();
+      let x,top,guard=0,far=false;
+      do{ x=12+Math.random()*76; top=8+Math.random()*84;
+          const px=a.left+a.width*x/100, py=a.top+a.height*top/100;
+          far=Math.abs(px-(y.left+y.width/2))>y.width/2+50 || Math.abs(py-(y.top+y.height/2))>y.height/2+30;
+      }while(!far && ++guard<40);
+      // if Yes is so big there's no free spot left in the area, hop to the card's top corners instead
+      if(!far){ x=Math.random()<.5?14:86; top=-60-Math.random()*40; }
+      askNo.style.left=x+'%'; askNo.style.top=top+'%';
+      // after it lands, nudge it back if any part would hang off the screen edge
+      setTimeout(()=>{
+        const r=askNo.getBoundingClientRect(), m=8; let dx=0, dy=0;
+        if(r.left<m) dx=m-r.left; else if(r.right>innerWidth-m) dx=innerWidth-m-r.right;
+        if(r.top<m) dy=m-r.top; else if(r.bottom>innerHeight-m) dy=innerHeight-m-r.bottom;
+        if(dx||dy){ askNo.style.left=(askNo.offsetLeft+dx)+'px'; askNo.style.top=(askNo.offsetTop+dy)+'px'; }
+      },320);
+    }
     askNo.classList.remove('wiggle'); void askNo.offsetWidth; askNo.classList.add('wiggle');
     if(tries===12){ askEsc.hidden=false; requestAnimationFrame(()=>askEsc.classList.add('show')); }
   }
@@ -1136,14 +1230,21 @@ button:disabled{opacity:.6;cursor:wait}
   askNo.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') runAway(e); });         // mouse
   askNo.addEventListener('mouseenter',()=>runAway());                                           // computer: runs before you can click
   askNo.addEventListener('click',e=>{ e.preventDefault(); runAway(); });                        // keyboard
-  // Yes: confetti, "Correct answer!", then the envelope appears
+  // Yes: an elegant "We knew you'd say yes" moment, then the envelope appears
   function sayYes(){
-    akShow('akYesMsg'); if(!still) confetti();
-    setTimeout(goToEnvelope,1800);
+    if(askYes.classList.contains('full')){ askYes.remove(); askNo.remove(); askEsc.hidden=true; }
+    akShow('akYesMsg');                           // elegant moment (no confetti)
+    setTimeout(goToEnvelope,2700);                // a short pause to enjoy the moment
   }
-  askYes.addEventListener('click',()=>{ if(Date.now()-lastDodge>450) sayYes(); });   // ignore near-miss taps
+  askYes.addEventListener('click',()=>{ if(askYes.classList.contains('full') || Date.now()-lastDodge>450) sayYes(); });   // ignore near-miss taps
   askEsc.addEventListener('click',()=>akShow('akNoMsg'));
-  document.getElementById('akChange').addEventListener('click',()=>{ tries=0; delete askNo.dataset.yes; askNo.style.cssText=''; askNo.textContent='No'; askYes.textContent='Yes!'; askYes.style.removeProperty('--grow'); akFace.textContent='😊'; askEsc.hidden=true; askEsc.classList.remove('show'); akShow('akQ'); });
+  document.getElementById('akChange').addEventListener('click',()=>{
+    tries=0; delete askNo.dataset.yes; askNo.style.cssText=''; askNo.textContent='No';
+    askYes.classList.remove('full'); askYes.textContent='Yes!'; askYes.style.removeProperty('--grow');
+    askNo.classList.remove('free'); askEsc.classList.remove('free','show'); askEsc.hidden=true;
+    akArea.append(askYes,askNo); document.getElementById('akQ').append(askEsc);   // put everything back in the card
+    akFace.textContent='😊'; akShow('akQ');
+  });
   document.getElementById('akView').addEventListener('click',goToEnvelope);
   // hide the question and show the envelope (its entrance animation starts now)
   function goToEnvelope(){
