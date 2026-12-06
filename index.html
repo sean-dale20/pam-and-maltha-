@@ -587,7 +587,9 @@ button:disabled{opacity:.6;cursor:wait}
 .rcbtn:hover{transform:translateY(-2px)}
 .rcbtn:focus-visible{outline:4px solid var(--mint);outline-offset:2px}
 .rc-note{max-width:520px;margin:22px auto 0;font-size:15px;color:var(--muted)}
-.tcard .rcbtn{width:100%;margin-bottom:10px}
+.tcard .rcbtn{width:100%;margin-bottom:10px;min-height:58px;padding:8px 18px}
+.rcText{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}
+.rcText small{font-weight:600;font-size:12px;color:var(--muted);letter-spacing:.02em}   /* "This is the Reclub link" */
 /* little pink paddle icon inside the Reclub buttons */
 .rcbtn .rcicon{width:24px;height:24px;flex:none;display:inline-block;margin:0}   /* small paddle icon, same size everywhere */
 /* ----- Thank-you popup shown after a successful RSVP ----- */
@@ -698,7 +700,7 @@ button:disabled{opacity:.6;cursor:wait}
     <p class="from" id="tFrom" hidden>– from Dale</p>
     <p id="tText"><span id="tMsg">Pam and Maltha can't wait to celebrate with you on the court.</span><span class="date">December 19 · 6PM · The Pickler's Place</span></p>
     <!-- shown only if they said they're on Reclub -->
-    <a class="rcbtn" id="tReclub" href="https://reclub.co/m/FTMZ0L?at=XLQSPIW0" target="_blank" rel="noopener" hidden><svg class="rcicon" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="6.5" y="1.5" width="11" height="13" rx="4.5" fill="#f9c1ce" stroke="#b84a6c" stroke-width="1.8"/><path d="M10.3 14.5v6.2a1.7 1.7 0 0 0 3.4 0v-6.2" fill="#fff" stroke="#b84a6c" stroke-width="1.8"/></g><circle cx="19.5" cy="18.5" r="3" fill="#ceece5" stroke="#6fa3a8" stroke-width="1.4"/></svg>Also join on Reclub ↗</a>
+    <a class="rcbtn" id="tReclub" href="https://reclub.co/m/FTMZ0L?at=XLQSPIW0" target="_blank" rel="noopener" hidden><svg class="rcicon" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="6.5" y="1.5" width="11" height="13" rx="4.5" fill="#f9c1ce" stroke="#b84a6c" stroke-width="1.8"/><path d="M10.3 14.5v6.2a1.7 1.7 0 0 0 3.4 0v-6.2" fill="#fff" stroke="#b84a6c" stroke-width="1.8"/></g><circle cx="19.5" cy="18.5" r="3" fill="#ceece5" stroke="#6fa3a8" stroke-width="1.4"/></svg><span class="rcText"><small>This is the Reclub link</small>Click to join ↗</span></a>
     <button id="tClose" type="button">Can't wait!</button>
   </div>
 </div>
