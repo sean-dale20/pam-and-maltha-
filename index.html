@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pam-and-maltha.vercel.app/preview.jpg">
-<meta name="theme-color" content="#b84a6c">
+<meta name="theme-color" content="#fdefee">
 <!-- Fonts: Marcellus for the elegant title, Playfair italic for the "&", Josefin Sans for spaced caps, DM Sans for body -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Playfair+Display:ital@1&family=Josefin+Sans:wght@400;600&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&display=swap" rel="stylesheet">
@@ -42,7 +42,8 @@
   --card:#fcf8ed}        /* cream of the paddle faces */
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html{overflow-x:clip}   /* nothing (like the tilted ribbon) can make the page scroll sideways */
+html{overflow-x:clip;   /* nothing (like the tilted ribbon) can make the page scroll sideways */
+  background:#fdefee repeating-linear-gradient(90deg,var(--s1) 0 46px,var(--s2) 46px 92px)}   /* stripes behind everything, so no white shows when you scroll past the end */
 /* the striped paper background, like the flyer, across the whole page */
 body{margin:0;color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;
   background:repeating-linear-gradient(90deg,var(--s1) 0 46px,var(--s2) 46px 92px)}
@@ -369,7 +370,7 @@ h2{font-size:clamp(34px,5vw,50px)}
   <div class="wrap">
     <h2 class="rv">Bring along</h2>
     <div class="chips">
-      <span class="chip rv" style="transition-delay:0s">Your paddle (spares on hand)</span>
+      <span class="chip rv" style="transition-delay:0s">Your paddle</span>
       <span class="chip rv" style="transition-delay:.08s">Water bottle</span>
       <span class="chip rv" style="transition-delay:.16s">Towel</span>
       <span class="chip rv" style="transition-delay:.24s">Competitive spirit</span>
@@ -403,8 +404,8 @@ button:disabled{opacity:.6;cursor:wait}
 .rcbtn:focus-visible{outline:4px solid var(--mint);outline-offset:2px}
 .rc-note{max-width:520px;margin:22px auto 0;font-size:15px;color:var(--muted)}
 .tcard .rcbtn{width:100%;margin-bottom:10px}
-/* the Reclub logo inside the buttons (your own reclub-logo.png in the repo) */
-.rclogo{width:22px;height:22px;object-fit:contain;border-radius:6px;flex:none}
+/* little pink paddle icon inside the Reclub buttons */
+.rcicon{width:24px;height:24px;flex:none}
 /* ----- Thank-you popup shown after a successful RSVP ----- */
 #thanks{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#5f6b7066;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s}
 #thanks.show{opacity:1;pointer-events:auto}
@@ -445,13 +446,13 @@ button:disabled{opacity:.6;cursor:wait}
       <div id="msg" role="status"></div>
     </form>
     <p class="rc-note rv">Already on Reclub? The party is posted there too.<br>
-      <a class="rcbtn" style="margin-top:10px" href="https://reclub.co/m/FTMZ0L?at=XLQSPIW0" target="_blank" rel="noopener"><img class="rclogo" src="reclub-logo.png" alt="" width="22" height="22" onerror="this.remove()">Join the meet on Reclub ↗</a></p>
+      <a class="rcbtn" style="margin-top:10px" href="https://reclub.co/m/FTMZ0L?at=XLQSPIW0" target="_blank" rel="noopener"><svg class="rcicon" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="6.5" y="1.5" width="11" height="13" rx="4.5" fill="#f9c1ce" stroke="#b84a6c" stroke-width="1.8"/><path d="M10.3 14.5v6.2a1.7 1.7 0 0 0 3.4 0v-6.2" fill="#fff" stroke="#b84a6c" stroke-width="1.8"/></g><circle cx="19.5" cy="18.5" r="3" fill="#ceece5" stroke="#6fa3a8" stroke-width="1.4"/></svg>Join the meet on Reclub ↗</a></p>
   </div>
 </section>
 
 <!-- ===== FOOTER ===== -->
 <style>
-.foot{text-align:center;padding:36px 18px 48px;color:var(--slate)}
+.foot{text-align:center;padding:36px 18px calc(96px + env(safe-area-inset-bottom));color:var(--slate)}
 .foot .sig{font-family:Marcellus,serif;font-size:24px;color:var(--rasp)}
 .foot small{display:block;font-family:"Josefin Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;font-size:13px;margin-top:6px}
 </style>
@@ -498,7 +499,7 @@ button:disabled{opacity:.6;cursor:wait}
     <h3 id="tTitle">Thank you!</h3>
     <p id="tText">Pam and Maltha can't wait to celebrate with you on the court.<span class="date">December 19 · 6PM · The Pickler's Place</span></p>
     <!-- shown only if they said they're on Reclub -->
-    <a class="rcbtn" id="tReclub" href="https://reclub.co/m/FTMZ0L?at=XLQSPIW0" target="_blank" rel="noopener" hidden><img class="rclogo" src="reclub-logo.png" alt="" width="22" height="22" onerror="this.remove()">Also join on Reclub ↗</a>
+    <a class="rcbtn" id="tReclub" href="https://reclub.co/m/FTMZ0L?at=XLQSPIW0" target="_blank" rel="noopener" hidden><svg class="rcicon" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="6.5" y="1.5" width="11" height="13" rx="4.5" fill="#f9c1ce" stroke="#b84a6c" stroke-width="1.8"/><path d="M10.3 14.5v6.2a1.7 1.7 0 0 0 3.4 0v-6.2" fill="#fff" stroke="#b84a6c" stroke-width="1.8"/></g><circle cx="19.5" cy="18.5" r="3" fill="#ceece5" stroke="#6fa3a8" stroke-width="1.4"/></svg>Also join on Reclub ↗</a>
     <button id="tClose" type="button">Can't wait!</button>
   </div>
 </div>
