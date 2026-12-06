@@ -65,7 +65,7 @@ h2{font-size:clamp(34px,5vw,50px)}
 @keyframes twk{50%{transform:scale(.6) rotate(25deg);opacity:.5}}
 .deco.fl{animation:flt 5s ease-in-out infinite}
 @keyframes flt{50%{transform:translateY(-14px) rotate(8deg)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.bitem{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -360,22 +360,101 @@ h2{font-size:clamp(34px,5vw,50px)}
   </div>
 </section>
 
-<!-- ===== BRING LIST ===== -->
+<!-- ===== BRING LIST: four animated cards ===== -->
 <style>
-.chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
-.chip{background:var(--card);border:2.5px solid var(--teal);border-radius:999px;padding:12px 22px;font-weight:600}
-.chip:nth-child(odd){border-color:var(--rasp)}
+/* ===== BRING ALONG: four animated cards ===== */
+.bring-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+@media(max-width:700px){.bring-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bitem{background:var(--card);border:2.5px solid var(--rasp);border-radius:26px;padding:18px 12px 16px;text-align:center;box-shadow:6px 6px 0 var(--mint);cursor:pointer;
+  opacity:0;transform:translateY(40px) scale(.85) rotate(-4deg)}                       /* hidden until it pops in */
+.bitem:nth-child(even){border-color:var(--teal);box-shadow:6px 6px 0 var(--pinkball);transform:translateY(40px) scale(.85) rotate(4deg)}
+.bitem.in{animation:popIn .7s cubic-bezier(.2,.9,.3,1.3) forwards}                    /* bouncy entrance */
+.bitem:nth-child(2).in{animation-delay:.12s}.bitem:nth-child(3).in{animation-delay:.24s}.bitem:nth-child(4).in{animation-delay:.36s}
+@keyframes popIn{to{opacity:1;transform:none}}
+.bitem svg{width:78px;height:78px;display:block;margin:0 auto 8px;overflow:visible}
+.bitem b{display:block;font-size:16px;line-height:1.25}
+.bitem.wiggle svg{animation:bwiggle .5s ease}                                         /* tap a card: it wiggles */
+@keyframes bwiggle{25%{transform:rotate(-10deg) scale(1.1)}75%{transform:rotate(10deg) scale(1.1)}}
+
+/* 1) paddle swings and the ball bounces */
+.swing{transform-origin:40px 70px;animation:bswing 1.6s ease-in-out infinite}
+@keyframes bswing{50%{transform:rotate(-16deg)}}
+.hop{animation:hop 1.6s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-22px)}}
+/* 2) water sloshes inside the bottle, bubbles float up */
+.wave{animation:slosh 2s ease-in-out infinite}
+@keyframes slosh{50%{transform:translateX(-14px)}}
+.bub{animation:rise 2.4s ease-in infinite;opacity:0}
+.bub:nth-of-type(2){animation-delay:.8s}.bub:nth-of-type(3){animation-delay:1.6s}
+@keyframes rise{10%{opacity:.9}100%{transform:translateY(-26px);opacity:0}}
+/* 3) towel flutters on its bar */
+.flap{transform-origin:39px 18px;animation:flap 2.2s ease-in-out infinite}
+@keyframes flap{25%{transform:skewX(6deg) rotate(2deg)}75%{transform:skewX(-6deg) rotate(-2deg)}}
+/* 4) trophy bounces and sparkles twinkle */
+.cup{transform-origin:39px 66px;animation:cheer 1.4s ease-in-out infinite}
+@keyframes cheer{0%,100%{transform:none}30%{transform:translateY(-6px) scale(1.04)}}
+.spk{transform-box:fill-box;transform-origin:center;animation:btwk 1.4s ease-in-out infinite}
+.spk:nth-of-type(2){animation-delay:.45s}.spk:nth-of-type(3){animation-delay:.9s}
+@keyframes btwk{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
 </style>
 <section class="band">
   <svg class="deco tw" style="top:20%;right:12%;width:30px" viewBox="0 0 40 40"><path d="M20 0Q23 17 40 20Q23 23 20 40Q17 23 0 20Q17 17 20 0Z" fill="#6fa3a8"/></svg>
   <svg class="deco tw tw2" style="bottom:20%;left:6%;width:24px" viewBox="0 0 40 40"><path d="M20 0Q23 17 40 20Q23 23 20 40Q17 23 0 20Q17 17 20 0Z" fill="#f6b7c6"/></svg>
   <div class="wrap">
     <h2 class="rv">Bring along</h2>
-    <div class="chips">
-      <span class="chip rv" style="transition-delay:0s">Your paddle</span>
-      <span class="chip rv" style="transition-delay:.08s">Water bottle</span>
-      <span class="chip rv" style="transition-delay:.16s">Towel</span>
-      <span class="chip rv" style="transition-delay:.24s">Competitive spirit</span>
+  <div class="bring-grid">
+
+      <!-- 1) PADDLE -->
+      <div class="bitem"><svg viewBox="0 0 78 78" aria-hidden="true">
+        <g class="swing">
+          <rect x="18" y="6" width="34" height="42" rx="14" fill="#f9c1ce" stroke="#b84a6c" stroke-width="3"/>
+          <rect x="23" y="11" width="24" height="32" rx="10" fill="none" stroke="#b84a6c" stroke-width="1.5" opacity=".5"/>
+          <path d="M31 48v20a4 4 0 0 0 8 0V48" fill="#fcf8ed" stroke="#b84a6c" stroke-width="3"/>
+          <path d="M31 55l8 2M31 61l8 2" stroke="#b84a6c" stroke-width="1.5"/>
+        </g>
+        <g class="hop"><circle cx="64" cy="62" r="8" fill="#ceece5" stroke="#6fa3a8" stroke-width="2.5"/>
+          <circle cx="61" cy="60" r="1.6" fill="#fff"/><circle cx="66" cy="59" r="1.6" fill="#fff"/><circle cx="64" cy="65" r="1.6" fill="#fff"/></g>
+      </svg><b>Your paddle</b></div>
+
+      <!-- 2) WATER BOTTLE -->
+      <div class="bitem"><svg viewBox="0 0 78 78" aria-hidden="true">
+        <defs><clipPath id="btl"><path d="M26 22h26v46a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6Z"/></clipPath></defs>
+        <rect x="31" y="6" width="16" height="9" rx="3" fill="#b84a6c"/>
+        <path d="M29 15h20v7H29z" fill="#fcf8ed" stroke="#6fa3a8" stroke-width="2.5"/>
+        <path d="M26 22h26v46a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6Z" fill="#fff"/>
+        <g clip-path="url(#btl)">
+          <path class="wave" d="M10 42q7-5 14 0t14 0t14 0t14 0t14 0V80H10Z" fill="#ceece5"/>
+          <circle class="bub" cx="35" cy="64" r="2.2" fill="#fff"/><circle class="bub" cx="43" cy="66" r="1.8" fill="#fff"/><circle class="bub" cx="39" cy="62" r="1.5" fill="#fff"/>
+        </g>
+        <path d="M26 22h26v46a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6Z" fill="none" stroke="#6fa3a8" stroke-width="3"/>
+        <path d="M31 30v14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      </svg><b>Water bottle</b></div>
+
+      <!-- 3) TOWEL -->
+      <div class="bitem"><svg viewBox="0 0 78 78" aria-hidden="true">
+        <path d="M10 16h58" stroke="#5f6b70" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="10" cy="16" r="3.5" fill="#5f6b70"/><circle cx="68" cy="16" r="3.5" fill="#5f6b70"/>
+        <g class="flap">
+          <path d="M20 18h38v48q-9 4-19 0t-19 0Z" fill="#f9c1ce" stroke="#b84a6c" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M20 50h38M20 56h38" stroke="#ceece5" stroke-width="4"/>
+          <path d="M20 18q19 8 38 0" fill="#fcf8ed" stroke="#b84a6c" stroke-width="2.5"/>
+        </g>
+      </svg><b>Towel</b></div>
+
+      <!-- 4) COMPETITIVE SPIRIT -->
+      <div class="bitem"><svg viewBox="0 0 78 78" aria-hidden="true">
+        <g class="cup">
+          <path d="M24 12h30v14a15 15 0 0 1-30 0Z" fill="#f9c1ce" stroke="#b84a6c" stroke-width="3"/>
+          <path d="M24 16h-7a7 7 0 0 0 9 11M54 16h7a7 7 0 0 1-9 11" fill="none" stroke="#b84a6c" stroke-width="3"/>
+          <path d="M39 41v10" stroke="#b84a6c" stroke-width="4"/>
+          <rect x="27" y="51" width="24" height="10" rx="3" fill="#ceece5" stroke="#6fa3a8" stroke-width="2.5"/>
+          <path d="M39 18l2 4.2 4.6.6-3.3 3.2.8 4.6L39 28.4l-4.1 2.2.8-4.6-3.3-3.2 4.6-.6Z" fill="#fff"/>
+        </g>
+        <path class="spk" d="M12 10q1.5 6 7 7-5.5 1-7 7-1.5-6-7-7 5.5-1 7-7Z" fill="#6fa3a8"/>
+        <path class="spk" d="M67 6q1.2 5 6 6-4.8 1-6 6-1.2-5-6-6 4.8-1 6-6Z" fill="#f6b7c6"/>
+        <path class="spk" d="M66 40q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5Z" fill="#b84a6c"/>
+      </svg><b>Competitive spirit</b></div>
+
     </div>
   </div>
 </section>
@@ -515,7 +594,9 @@ button:disabled{opacity:.6;cursor:wait}
   const revealer=new IntersectionObserver(entries=>{
     for(const e of entries){ if(e.isIntersecting){ e.target.classList.add('in'); revealer.unobserve(e.target); } }
   },{threshold:.15});
-  document.querySelectorAll('.rv').forEach(el=>revealer.observe(el));
+  document.querySelectorAll('.rv, .bitem').forEach(el=>revealer.observe(el));   // .bitem = Bring along cards
+  // tap a Bring along card to make its drawing wiggle
+  document.querySelectorAll('.bitem').forEach(el=>el.addEventListener('click',()=>{ el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); }));
 
   // Progress bar + the hero drawing drifting as you scroll
   const bar=document.getElementById('bar');
