@@ -471,6 +471,9 @@ button:hover{transform:translateY(-2px)}
 button:disabled{opacity:.6;cursor:wait}
 .link{background:none;color:var(--muted);font-size:15px;min-height:44px;text-decoration:underline;margin-top:6px}
 #msg{min-height:24px;margin-top:12px;font-weight:600}
+/* friendly note for people who already RSVP'd on this phone */
+.already{margin:0 0 18px;padding:12px 14px;border-radius:16px;background:#e9f6f3;border:1.5px dashed var(--teal);color:var(--slate);font-size:15px;line-height:1.4}
+.already b{display:block;color:#3f7479;font-size:16px}
 /* ----- "Are you on Reclub?" choice: two big pill options ----- */
 .rc-q{border:0;padding:0;margin:0 0 18px}
 .rc-q legend{font-weight:800;margin-bottom:8px;padding:0}
@@ -510,6 +513,8 @@ button:disabled{opacity:.6;cursor:wait}
     <h2 class="rv">Are you in?</h2>
     <p class="rv" style="font-size:19px;margin-top:12px">Add your name below if you're coming. Only Pam and Maltha can see the list.</p>
     <form class="box rv" id="form" novalidate>
+      <!-- shown only on a phone that already RSVP'd -->
+      <p class="already" id="already" hidden><b>You're already on the list ✓</b>Signing up someone else? Just type their name below.</p>
       <label for="name">Your name</label>
       <input id="name" maxlength="80" autocomplete="name" placeholder="e.g. Juan dela Cruz" required>
       <!-- Are you on Reclub? (the party is also posted on Reclub) -->
@@ -629,7 +634,7 @@ button:disabled{opacity:.6;cursor:wait}
   // Remember on this phone that they already RSVP'd, so a double tap doesn't add them twice
   let already=false;
   try{ already=localStorage.getItem('rsvpd')==='1'; }catch(e){}
-  if(already){ msg.textContent="You're already on the list! See you on the court."; send.textContent='RSVP again for someone else'; }
+  if(already) document.getElementById('already').hidden=false;   // show the soft note; the button stays "Count me in!"
 
   form.addEventListener('submit',async e=>{
     e.preventDefault();                                 // stop the browser from reloading the page
@@ -647,6 +652,7 @@ button:disabled{opacity:.6;cursor:wait}
       showThanks(name,onReclub);                // the thank-you popup + confetti
       nameIn.value=''; noteIn.value='';
       try{ localStorage.setItem('rsvpd','1'); }catch(e){}
+      document.getElementById('already').hidden=false;
     }
     send.disabled=false;
   });
