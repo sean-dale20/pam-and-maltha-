@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Opening sound preview</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:radial-gradient(circle at 50% 45%,#fff7f9,#fbe3ea 45%,#f3c9d6)}
+button{font:800 18px system-ui;color:#fff;background:#b84a6c;border:0;border-radius:999px;padding:18px 34px;box-shadow:6px 6px 0 #ceece5;cursor:pointer}
+p{color:#5f6b70;text-align:center;margin-top:14px}</style></head><body><div style="text-align:center">
+<button id="b">Tap to hear the opening sound</button><p>Turn your sound on. This is the paper sound<br>that plays when the envelope opens.</p></div>
+<script>{
+  function openSound(){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      const ctx=new AC(); const now=ctx.currentTime;
+      const master=ctx.createGain(); master.gain.value=1; master.connect(ctx.destination);   // overall volume
+      // 2 seconds of noise to cut paper sounds from
+      const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+      // one paper "grain": a slice of noise through a filter with a quick fade in/out
+      function grain(t,dur,freq,q,vol,type){
+        const src=ctx.createBufferSource(); src.buffer=buf;
+        const f=ctx.createBiquadFilter(); f.type=type||'bandpass'; f.frequency.value=freq; f.Q.value=q;
+        const g=ctx.createGain();
+        g.gain.setValueAtTime(0.0001,t);
+        g.gain.exponentialRampToValueAtTime(vol,t+Math.min(0.006,dur/4));
+        g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+        src.connect(f).connect(g).connect(master);
+        src.start(t,Math.random()*1.5,dur+0.05);
+      }
+      // a longer, wobbly paper sound (friction): the volume flutters like a hand moving paper
+      function slide(t,dur,freq,vol){
+        const src=ctx.createBufferSource(); src.buffer=buf;
+        const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=freq*0.5;
+        const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=freq*2.2;
+        const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+        // flutter: many small random steps in volume make it sound like real rubbing paper
+        const steps=Math.floor(dur/0.03);
+        for(let i=1;i<=steps;i++){
+          const shape=Math.sin(Math.PI*i/steps);                  // swell up, then down
+          g.gain.linearRampToValueAtTime(vol*shape*(0.45+Math.random()*0.55),t+i*0.03);
+        }
+        g.gain.linearRampToValueAtTime(0.0001,t+dur+0.03);
+        src.connect(hp).connect(lp).connect(g).connect(master);
+        src.start(t,Math.random()*0.4,dur+0.1);
+      }
+      // 1) seal crack + tearing free (0.0 - 0.25s)
+      grain(now+0.00,0.025,3200,2.5,0.55);                         // sharp crack
+      grain(now+0.02,0.05,1800,1.2,0.35);
+      for(let i=0;i<10;i++) grain(now+0.03+i*0.018+Math.random()*0.01,0.015+Math.random()*0.02,3000+Math.random()*3500,2+Math.random()*3,0.25+Math.random()*0.25);   // tearing ticks
+      // 2) flap peeling open: a rustle bed + lots of crinkles (0.2 - 0.9s)
+      slide(now+0.18,0.7,2600,0.22);
+      for(let i=0;i<45;i++){
+        const t=now+0.2+Math.random()*0.7;
+        grain(t,0.008+Math.random()*0.035,1800+Math.random()*6500,1.5+Math.random()*4,0.08+Math.random()*0.32,Math.random()<0.3?'highpass':'bandpass');
+      }
+      grain(now+0.82,0.06,1400,1.4,0.3);                          // soft "flop" as the flap lands
+      // 3) letter sliding out: long paper-on-paper friction with a few crinkles (0.7 - 2.2s)
+      slide(now+0.7,1.3,1700,0.3);
+      slide(now+0.75,1.2,4200,0.1);
+      for(let i=0;i<22;i++){
+        const t=now+0.75+Math.random()*1.25;
+        grain(t,0.01+Math.random()*0.03,2200+Math.random()*5000,2+Math.random()*3,0.06+Math.random()*0.18);
+      }
+      grain(now+2.0,0.08,1100,1.2,0.22);                           // letter settles
+      setTimeout(()=>ctx.close(),3000);                            // tidy up after the sound ends
+    }catch(e){ /* if sound isn't available, the opening still works silently */ }
+  }
+  document.getElementById('b').addEventListener('click',openSound);
+}</script></body></html>
