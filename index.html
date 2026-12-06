@@ -42,6 +42,7 @@
   --card:#fcf8ed}        /* cream of the paddle faces */
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}   /* anything marked hidden stays hidden, even buttons with their own display style */
 html{overflow-x:clip;background:#fdefee}   /* nothing can make the page scroll sideways */
 /* the striped paper background, like the flyer, across the whole page */
 body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
@@ -598,6 +599,8 @@ button:disabled{opacity:.6;cursor:wait}
 .tcard h3{font-family:Marcellus,serif;font-weight:400;color:var(--rasp);font-size:clamp(30px,6vw,38px);line-height:1.1;margin:0}
 .tcard p{color:var(--muted);margin:12px 0 22px}
 .tcard .date{display:block;color:var(--ink);font-weight:800;margin-top:6px}
+.tcard .from{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:22px;color:var(--teal);margin:8px 0 4px}   /* "– from Dale" signature */
+#tMsg[hidden]+.date{margin-top:4px}
 /* the heart between the two balls gives a little beat */
 .beat{transform-box:fill-box;transform-origin:center;animation:beat 1.2s ease-in-out infinite}
 @keyframes beat{15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.15)}}
@@ -692,7 +695,8 @@ button:disabled{opacity:.6;cursor:wait}
       <path class="beat" d="M60 70 C38 54 40 34 52 34 C57 34 60 38 60 42 C60 38 63 34 68 34 C80 34 82 54 60 70Z" fill="#b84a6c"/>
     </svg>
     <h3 id="tTitle">Thank you!</h3>
-    <p id="tText">Pam and Maltha can't wait to celebrate with you on the court.<span class="date">December 19 · 6PM · The Pickler's Place</span></p>
+    <p class="from" id="tFrom" hidden>– from Dale</p>
+    <p id="tText"><span id="tMsg">Pam and Maltha can't wait to celebrate with you on the court.</span><span class="date">December 19 · 6PM · The Pickler's Place</span></p>
     <!-- shown only if they said they're on Reclub -->
     <a class="rcbtn" id="tReclub" href="https://reclub.co/m/FTMZ0L?at=XLQSPIW0" target="_blank" rel="noopener" hidden><svg class="rcicon" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-30 12 12)"><rect x="6.5" y="1.5" width="11" height="13" rx="4.5" fill="#f9c1ce" stroke="#b84a6c" stroke-width="1.8"/><path d="M10.3 14.5v6.2a1.7 1.7 0 0 0 3.4 0v-6.2" fill="#fff" stroke="#b84a6c" stroke-width="1.8"/></g><circle cx="19.5" cy="18.5" r="3" fill="#ceece5" stroke="#6fa3a8" stroke-width="1.4"/></svg>Also join on Reclub ↗</a>
     <button id="tClose" type="button">Can't wait!</button>
@@ -777,13 +781,38 @@ button:disabled{opacity:.6;cursor:wait}
       ? "Great! After you RSVP, tap \"Also join on Reclub\" so you're on the meet there too."
       : 'No app needed. Your RSVP here is enough.';
   }));
+  // the birthday girls' names (any of these, upper or lower case, extra spaces ignored)
+  const BIRTHDAY_GIRLS=['maltha','maltha villarubia','maltha denise villarubia','pam','pam diamzon','pamela','pamela diamzon','pamela zsaira diamzon'];
+  // Dale's friend Clarenz gets his own message
+  const SANCHEZ=['clarenz','clarenz sanchez','enchi','chi'];
+  const clean=t=>t.toLowerCase().trim().replace(/\s+/g,' ');            // "  MALTHA   Villarubia " -> "maltha villarubia"
+  const cap=t=>t.charAt(0).toUpperCase()+t.slice(1).toLowerCase();        // "maltha" -> "Maltha"
   function showThanks(name,onReclub){
     document.getElementById('tReclub').hidden=!onReclub;   // Reclub button only for Reclub users
-    // use only the first name so it feels personal: "Thank you, Ana!"
-    document.getElementById('tTitle').textContent=`Thank you, ${name.split(' ')[0]}!`;
+    const first=cap(name.trim().split(/\s+/)[0]);         // first name, nicely capitalised
+    if(BIRTHDAY_GIRLS.includes(clean(name))){
+      // it's one of the birthday girls!
+      // the whole greeting goes in the big title, and the small grey line is hidden
+      document.getElementById('tTitle').textContent=`Uy, si birthday girl pala 'to! Advance happy birthday, Ate ${first}!`;
+      document.getElementById('tMsg').hidden=true;
+      document.getElementById('tFrom').hidden=false;            // show "– from Dale"
+      if(!still){ confetti(); setTimeout(confetti,700); }   // double confetti for the birthday girl
+    }else if(SANCHEZ.includes(clean(name))){
+      // Dale's friend Clarenz
+      document.getElementById('tTitle').textContent="Uy, si Sanchez my friend pala 'to e! Hahahahaha";
+      document.getElementById('tMsg').hidden=true;
+      document.getElementById('tFrom').hidden=false;            // "– from Dale"
+      if(!still) confetti();
+    }else{
+      // everyone else: "Thank you, Ana!"
+      document.getElementById('tTitle').textContent=`Thank you, ${first}!`;
+      document.getElementById('tMsg').textContent="Pam and Maltha can't wait to celebrate with you on the court.";
+      document.getElementById('tMsg').hidden=false;
+      document.getElementById('tFrom').hidden=true;
+      if(!still) confetti();
+    }
     thanks.classList.add('show');
     tClose.focus();
-    if(!still) confetti();
   }
   function hideThanks(){ thanks.classList.remove('show'); send.focus(); }
   tClose.addEventListener('click',hideThanks);
