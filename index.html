@@ -840,12 +840,13 @@ button:disabled{opacity:.6;cursor:wait}
 (()=>{
   const toast=document.getElementById('scrollToast');
   let hideT=0, lastY=scrollY, lastT=performance.now(), fastCool=0, topCool=0, wentDeep=false;
-  const fastLines=['Hinay-hinay lang, hindi \'to race 😅','Uy, dahan-dahan! Baka ma-miss mo yung details 👀','Ang bilis! Ganyan ka rin ba tumakbo sa court? 🏃'];
+  const fastLines=['Uy, dahan-dahan! Baka ma‑miss mo yung details 👀'];
   let fi=0;
-  function show(t){                                       // show the toast for 2.6 seconds
+  function show(t,ms=2600){                               // show the toast (2.6 seconds unless told otherwise)
     toast.textContent=t; toast.classList.add('on');
-    clearTimeout(hideT); hideT=setTimeout(()=>toast.classList.remove('on'),2600);
+    clearTimeout(hideT); hideT=setTimeout(()=>toast.classList.remove('on'),ms);
   }
+  window.funToast=show;                                   // so the envelope code can use it too
   addEventListener('scroll',()=>{
     if(document.getElementById('ask')||document.getElementById('intro')) return;   // only on the invitation itself
     const now=performance.now(), y=scrollY, dt=now-lastT;
@@ -1007,8 +1008,13 @@ button:disabled{opacity:.6;cursor:wait}
       document.getElementById('tFrom').hidden=false;            // "– from Dale"
       if(!still) confetti();
     }else{
-      // everyone else: "Thank you, Ana!"
-      document.getElementById('tTitle').textContent=`Thank you, ${first}!`;
+      // everyone else gets a random funny greeting with their first name
+      const greets=[
+        `Yown, si ${first}! Kumpleto na ang party 🎉`,
+        `${first}! Ready ka na bang matalo? Joke lang 😜`,
+        `Salamat, ${first}! Bawal na mag-back out ha 🤞`
+      ];
+      document.getElementById('tTitle').textContent=greets[Math.floor(Math.random()*greets.length)];
       document.getElementById('tMsg').textContent="Pam and Maltha can't wait to celebrate with you on the court.";
       document.getElementById('tMsg').hidden=false;
       document.getElementById('tFrom').hidden=true;
@@ -1150,6 +1156,8 @@ button:disabled{opacity:.6;cursor:wait}
     // after the letter rises, dissolve the whole cover into the page
     setTimeout(()=>intro.classList.add('leave'),1700);
     setTimeout(()=>intro.remove(),2800);
+    // first friendly reminder once the invitation is showing (stays for 5 seconds)
+    setTimeout(()=>window.funToast&&funToast('Magbasa ka nang mabuti, baka may ma‑miss kang details, lods 👀',5000),3000);
   }
   intro.addEventListener('click',openInvite);
   intro.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') openInvite(); });
