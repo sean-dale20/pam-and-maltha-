@@ -148,7 +148,7 @@ body.ask-on #intro{display:none}                        /* the envelope waits un
 #askYes{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(var(--grow,1));transform-origin:center;transition:transform .35s cubic-bezier(.2,.9,.3,1.4),inset .5s,border-radius .5s,font-size .5s;width:auto;
   font:800 20px "DM Sans",sans-serif;color:#fff;background:var(--rasp);border:0;border-radius:999px;padding:14px 34px;min-height:52px;cursor:pointer;box-shadow:0 6px 0 #8f3352;z-index:2;white-space:nowrap}
 /* NO runs away */
-#askNo{position:absolute;left:50%;top:88%;transform:translate(-50%,-50%) scale(var(--shrink,1));transition:left .3s cubic-bezier(.2,.9,.3,1.2),top .3s cubic-bezier(.2,.9,.3,1.2),transform .3s;width:auto;
+#askNo{position:absolute;left:70%;top:88%;transform:translate(-50%,-50%) scale(var(--shrink,1));transition:left .3s cubic-bezier(.2,.9,.3,1.2),top .3s cubic-bezier(.2,.9,.3,1.2),transform .3s;width:auto;
   font:700 15px "DM Sans",sans-serif;color:var(--slate);background:#fff;border:2px solid #e3c9cf;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;white-space:nowrap;z-index:3;touch-action:none}
 #askNo.wiggle{animation:akWig .35s}
 /* the final stage: Yes takes over the WHOLE screen (clean edges, nothing cut off) */
@@ -228,7 +228,7 @@ body.ask-on #intro{display:none}                        /* the envelope waits un
       <p class="ak-sub">December 19 · 6PM · The Pickler's Place</p>
       <div class="ak-area" id="akArea">
         <button id="askYes" type="button">Yes!</button>
-        <button id="askNo" type="button">No<span class="ak-line on" id="akLine" aria-live="polite">Subukan mo lang mag‑No dyan 😤</span></button>
+        <button id="askNo" type="button">No<span class="ak-line on" id="akLine" aria-live="polite">Wag ka mag‑No, please 🥺</span></button>
       </div>
     </div>
     <!-- they said yes: an elegant moment before the envelope -->
@@ -1171,8 +1171,6 @@ button:disabled{opacity:.6;cursor:wait}
     // after the letter rises, dissolve the whole cover into the page
     setTimeout(()=>intro.classList.add('leave'),1700);
     setTimeout(()=>intro.remove(),2800);
-    // first friendly reminder once the invitation is showing (stays for 5 seconds)
-    setTimeout(()=>window.funToast&&funToast('Magbasa ka nang mabuti, baka may ma‑miss kang details, lods 👀',5000),3000);
   }
   intro.addEventListener('click',openInvite);
   intro.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') openInvite(); });
