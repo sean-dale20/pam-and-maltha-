@@ -827,7 +827,7 @@ button:disabled{opacity:.6;cursor:wait}
     <div class="bx"><i><b></b></i></div>
   </div>
   <div class="see">See you on the court! 🏓</div>
-  <div class="sig">With love, Pam &amp; Maltha</div>
+  <div class="sig">Pam &amp; Maltha</div>
   <small>The Double Serve · 12.19.2026</small>
 </footer>
 
@@ -1171,6 +1171,8 @@ button:disabled{opacity:.6;cursor:wait}
     // after the letter rises, dissolve the whole cover into the page
     setTimeout(()=>intro.classList.add('leave'),1700);
     setTimeout(()=>intro.remove(),2800);
+    // once the invitation shows, remind them to read slowly (stays 5 seconds)
+    setTimeout(()=>window.funToast&&funToast('Uy, dahan-dahan! Baka ma‑miss mo yung details 👀',5000),3000);
   }
   intro.addEventListener('click',openInvite);
   intro.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') openInvite(); });
