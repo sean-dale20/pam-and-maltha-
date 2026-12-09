@@ -766,18 +766,8 @@ button:disabled{opacity:.6;cursor:wait}
         </div>
         <p class="rc-help" id="rcHelp">No app needed. Your RSVP here is enough.</p>
       </fieldset>
-      <!-- how many extra people they're bringing (counted on the guest list) -->
-      <fieldset class="rc-q">
-        <legend>Are you bringing anyone?</legend>
-        <div class="pl-opts">
-          <label><input type="radio" name="plus" value="0" checked> Just me</label>
-          <label><input type="radio" name="plus" value="1"> +1</label>
-          <label><input type="radio" name="plus" value="2"> +2</label>
-          <label><input type="radio" name="plus" value="3"> +3</label>
-        </div>
-      </fieldset>
-      <label for="note">Their names, or a message? (optional)</label>
-      <textarea id="note" rows="2" maxlength="200" placeholder="e.g. +1, my sister Pamela"></textarea>
+      <label for="note">Message for Pam &amp; Maltha? (optional)</label>
+      <textarea id="note" rows="2" maxlength="200" placeholder="e.g. See you sa court! 🏓"></textarea>
       <button id="send" type="submit">Count me in!</button>
       <div id="msg" role="status"></div>
     </form>
@@ -971,7 +961,7 @@ button:disabled{opacity:.6;cursor:wait}
     // Insert one row into the "rsvps" table. Guests can insert but never read (see the SQL policies).
     if(!sb){ stopSaving(); msg.textContent='Could not connect. Please refresh the page and try again.'; send.disabled=false; return; }
     const onReclub=form.querySelector('input[name=reclub]:checked').value==='yes';   // true if they picked "Yes"
-    const plusOnes=parseInt(form.querySelector('input[name=plus]:checked').value,10);  // 0 = just me, 1 = +1, ...
+    const plusOnes=0;                                           // no +1s: every RSVP is just the guest
     // save, but wait at least 3.2s so guests get to see all 4 funny lines
     const [{error}]=await Promise.all([
       sb.from('rsvps').insert({name, note:noteIn.value.trim()||null, on_reclub:onReclub, plus_ones:plusOnes}),
@@ -984,7 +974,6 @@ button:disabled{opacity:.6;cursor:wait}
       msg.textContent=`See you on the court, ${name}!`;
       showThanks(name,onReclub);                // the thank-you popup + confetti
       nameIn.value=''; noteIn.value='';
-      form.querySelector('input[name=plus][value="0"]').checked=true;
       try{ localStorage.setItem('rsvpd','1'); }catch(e){}
       document.getElementById('already').hidden=false;
     }
