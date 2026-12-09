@@ -834,7 +834,7 @@ button:disabled{opacity:.6;cursor:wait}
 (()=>{
   const toast=document.getElementById('scrollToast');
   let hideT=0, lastY=scrollY, lastT=performance.now(), fastCool=0, topCool=0, wentDeep=false;
-  const fastLines=['Uy, dahan-dahan! Baka ma‑miss mo yung details 👀'];
+  const fastLines=['Uy, dahan-dahan lang! Baka ma‑miss mo yung details 👀'];
   let fi=0;
   function show(t,ms=2600){                               // show the toast (2.6 seconds unless told otherwise)
     toast.textContent=t; toast.classList.add('on');
@@ -846,7 +846,7 @@ button:disabled{opacity:.6;cursor:wait}
     const now=performance.now(), y=scrollY, dt=now-lastT;
     if(dt>=100){                                          // measure speed every ~0.1s
       const speed=Math.abs(y-lastY)/dt*1000;              // pixels per second
-      if(speed>4500 && now>fastCool){ show(fastLines[fi++%fastLines.length]); fastCool=now+9000; }   // super fast, max once every 9s
+      if(speed>1800 && now>fastCool){ show(fastLines[fi++%fastLines.length]); fastCool=now+6000; }   // even a bit fast, max once every 6s
       lastY=y; lastT=now;
     }
     if(y>1500) wentDeep=true;                             // they scrolled far down already
@@ -952,21 +952,13 @@ button:disabled{opacity:.6;cursor:wait}
     const name=nameIn.value.trim();
     if(!name){ msg.textContent='Please type your name first.'; nameIn.focus(); return; }
     send.disabled=true; msg.textContent='';
-    // funny "saving" messages on the button while the RSVP saves (each shows ~0.8s)
-    const savingLines=['Sinasabi kay Pam na pupunta ka… 📣','Sinasabi kay Maltha na pupunta ka… 📣','Kinikilig na sila! 🥹','Tumatalon na sila sa tuwa! 🎉'];
-    const setLine=t=>{ const sp=document.createElement('span'); sp.textContent=t; send.replaceChildren(sp); };   // new span = replays the fade-in
-    let si=0; send.classList.add('saving'); setLine(savingLines[0]);
-    const saveTimer=setInterval(()=>{ if(si<savingLines.length-1) setLine(savingLines[++si]); },800);
-    const stopSaving=()=>{ clearInterval(saveTimer); send.classList.remove('saving'); send.textContent='Count me in!'; };   // back to normal
+    send.textContent='Saving…';                               // simple saving text while the RSVP saves
+    const stopSaving=()=>{ send.textContent='Count me in!'; };   // back to normal
     // Insert one row into the "rsvps" table. Guests can insert but never read (see the SQL policies).
     if(!sb){ stopSaving(); msg.textContent='Could not connect. Please refresh the page and try again.'; send.disabled=false; return; }
     const onReclub=form.querySelector('input[name=reclub]:checked').value==='yes';   // true if they picked "Yes"
     const plusOnes=0;                                           // no +1s: every RSVP is just the guest
-    // save, but wait at least 3.2s so guests get to see all 4 funny lines
-    const [{error}]=await Promise.all([
-      sb.from('rsvps').insert({name, note:noteIn.value.trim()||null, on_reclub:onReclub, plus_ones:plusOnes}),
-      new Promise(r=>setTimeout(r,3200))
-    ]);
+    const {error}=await sb.from('rsvps').insert({name, note:noteIn.value.trim()||null, on_reclub:onReclub, plus_ones:plusOnes});   // save (no extra waiting)
     stopSaving();
     if(error){
       msg.textContent='Could not save. Please check your connection and try again.';
@@ -1160,8 +1152,6 @@ button:disabled{opacity:.6;cursor:wait}
     // after the letter rises, dissolve the whole cover into the page
     setTimeout(()=>intro.classList.add('leave'),1700);
     setTimeout(()=>intro.remove(),2800);
-    // once the invitation shows, remind them to read slowly (stays 5 seconds)
-    setTimeout(()=>window.funToast&&funToast('Uy, dahan-dahan! Baka ma‑miss mo yung details 👀',5000),3000);
   }
   intro.addEventListener('click',openInvite);
   intro.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') openInvite(); });
